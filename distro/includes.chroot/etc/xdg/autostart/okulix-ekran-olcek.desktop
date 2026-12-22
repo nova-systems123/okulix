@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=OKULIX ekran ölçeği
+Exec=/usr/lib/okulix/ekran-olcek
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=1

@@ -1,0 +1,27 @@
+#!/bin/sh
+# OKULIX 0.7 Visuel: remove bloat nobody uses on a classroom board.
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+ALLOW="fonts-noto-extra fonts-noto-cjk-extra fonts-noto-ui-extra plasma-vault cryfs kup-backup bup git git-man
+firmware-netronome firmware-nvidia-tesla-535-gsp firmware-marvell-prestera ibus-data pocketsphinx-en-us
+astrometry.net python3-astrometry python3-astropy python3-astropy-iers-data python3-pytest-astropy python3-pytest-astropy-header python3-scipy
+build-essential g++ g++-14 g++-x86-64-linux-gnu g++-14-x86-64-linux-gnu"
+LOG=/usr/share/okulix/visuel-sadelestir.txt
+: > "$LOG"
+GO=""
+for p in $ALLOW; do
+  dpkg -s "$p" >/dev/null 2>&1 || continue
+  victims=$(apt-get -s purge "$p" 2>/dev/null | awk '/^Purg/{print $2}')
+  ok=1
+  for v in $victims; do echo " $ALLOW " | tr '\n' ' ' | grep -q " $v " || { ok=0; echo "SKIP $p (would also remove $v)" >> "$LOG"; break; }; done
+  [ $ok = 1 ] && GO="$GO $p"
+done
+if [ -n "$GO" ]; then
+  before=$(df --output=used -k / | tail -1)
+  DEBIAN_FRONTEND=noninteractive apt-get purge -y $GO >> "$LOG" 2>&1
+  after=$(df --output=used -k / | tail -1)
+  echo "REMOVED:$GO" >> "$LOG"
+  echo "FREED_MB: $(( (before - after) / 1024 ))" >> "$LOG"
+fi
+exit 0

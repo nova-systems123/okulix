@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=OKULIX okul paneli ajanı
+Exec=/usr/lib/okulix/okulix-dokun /usr/lib/okulix/okulix-ajan.py
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

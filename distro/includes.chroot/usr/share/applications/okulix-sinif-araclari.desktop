@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Class Tools
+Name[tr]=Sınıf Araçları
+GenericName=Timer, stopwatch, random student
+GenericName[tr]=Zamanlayıcı, kronometre, rastgele öğrenci
+Comment=Countdown timer, stopwatch, random student picker and dice
+Comment[tr]=Geri sayım, kronometre, rastgele öğrenci seçici ve zar
+Exec=okulix-sinif-araclari
+Icon=okulix-sinif-araclari
+Terminal=false
+Categories=Qt;Education;Utility;
+Keywords=sınav;kura;zamanlayıcı;kronometre;süre;rastgele;öğrenci seç;grup;zar;timer;stopwatch;random;dice;
+Keywords[tr]=zamanlayıcı;sayaç;kronometre;rastgele;öğrenci;zar;süre;

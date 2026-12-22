@@ -1,0 +1,9 @@
+#!/bin/sh
+# OKULIX: every future GRUB update also refreshes the UEFI fallback path (EFI/BOOT),
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+set -e
+echo "grub-efi-amd64 grub2/force_efi_extra_removable boolean true" | debconf-set-selections
+chmod 0755 /usr/lib/okulix/efi-yedek
+echo "OKULIX efi fallback: $(debconf-show grub-efi-amd64 2>/dev/null | grep force_efi_extra_removable || echo 'set (grub-efi-amd64 not installed in live image)')"

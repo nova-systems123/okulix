@@ -1,0 +1,14 @@
+[Unit]
+Description=OKULIX Kilit (teacher unlock: phone app and teacher passwords)
+After=network.target systemd-logind.service
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/lib/okulix/kilit-sunucu.py
+Restart=always
+RestartSec=2
+PrivateTmp=yes
+NoNewPrivileges=yes
+ReadWritePaths=/var/lib/okulix /var/log /run /etc/okulix
+
+[Install]
+WantedBy=multi-user.target

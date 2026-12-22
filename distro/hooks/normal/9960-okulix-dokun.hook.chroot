@@ -1,0 +1,8 @@
+#!/bin/sh
+# OKULIX demo tablet server: its own copy of the python interpreter, so KWin's screenshot permission
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+set -e
+cp "$(readlink -f /usr/bin/python3)" /usr/lib/okulix/okulix-dokun
+chmod 755 /usr/lib/okulix/okulix-dokun

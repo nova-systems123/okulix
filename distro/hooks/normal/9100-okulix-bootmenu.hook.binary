@@ -1,0 +1,17 @@
+#!/bin/sh
+# OKULIX: Turkish, branded entries in the live ISO boot menus (UEFI grub + BIOS isolinux).
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+for f in boot/grub/grub.cfg boot/grub/config.cfg isolinux/live.cfg isolinux/menu.cfg isolinux/utilities.cfg; do
+  [ -f "$f" ] || continue
+  sed -i \
+    -e 's/Live system (amd64 fail-safe mode)/OKULIX - Guvenli Mod (sorun olursa)/g' \
+    -e 's/Live system (amd64)/OKULIX - Dene \/ Kur/g' \
+    -e 's/Live system (autodetect) (fail-safe mode)/OKULIX - Guvenli Mod (sorun olursa)/g' \
+    -e 's/Live system (autodetect)/OKULIX - Dene \/ Kur/g' \
+    -e 's/Utilities\.\.\./Araclar.../g' \
+    -e "s/menu title Boot menu/menu title /g" -e "s/\^Utilities/^Araclar/g" -e "s/menu title Utilities/menu title Araclar/g" -e "s/\^Back\.\./^Geri/g" \
+    "$f"
+done
+exit 0

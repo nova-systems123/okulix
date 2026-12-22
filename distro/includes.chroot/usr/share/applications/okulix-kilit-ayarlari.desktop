@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Kilit Ayarları
+Name[tr]=Kilit Ayarları
+Comment=Okul kodu, öğretmenler ve kilit günlüğü (yönetici)
+Comment[tr]=Okul kodu, öğretmenler ve kilit günlüğü (yönetici)
+Keywords=kilit;okul kodu;öğretmen;güvenlik;yönetici;
+Exec=okulix-kilit-ayarlari
+Icon=system-lock-screen
+Categories=Settings;

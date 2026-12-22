@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=OKULIX Automatic Shutdown
+Name[tr]=OKULIX Otomatik Kapanma
+Comment=Shuts the board down at the end of the school day (with a cancel button)
+Comment[tr]=Okul günü bitince tahtayı kapatır (iptal düğmesiyle)
+Exec=/usr/bin/python3 /usr/lib/okulix/otomatik-kapanma.py
+Icon=system-shutdown
+Terminal=false
+NoDisplay=true
+X-KDE-autostart-phase=2

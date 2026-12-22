@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=OKULIX Başlat
+Exec=okulix-baslat --arkaplan
+Icon=/usr/share/okulix/logo.png
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

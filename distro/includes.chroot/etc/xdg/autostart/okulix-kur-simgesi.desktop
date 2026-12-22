@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=OKULIX Kur simgesi
+Comment=Canlı oturumda masaüstüne kurulum simgesini koyar
+Exec=/usr/lib/okulix/kur-simgesi
+NoDisplay=true
+X-KDE-autostart-phase=1

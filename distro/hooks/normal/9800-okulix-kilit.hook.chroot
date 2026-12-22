@@ -1,0 +1,15 @@
+#!/bin/sh
+# OKULIX Kilit: our lock screen replaces KDE's LockScreen.qml (kept as LockScreen.qml.kde; survives updates)
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+L=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen
+[ -f "$L/LockScreen.qml" ] || { echo "W: OKULIX kilit: $L missing"; exit 0; }
+dpkg-divert --quiet --add --rename --divert "$L/LockScreen.qml.kde" "$L/LockScreen.qml"
+install -m 0644 /usr/share/plasma/shells/tr.okulix.kilit/contents/lockscreen/LockScreen.qml "$L/LockScreen.qml"
+chmod 0755 /usr/lib/okulix/kilit-ayarlari.py /usr/lib/okulix/kilit-yaz /usr/lib/okulix/kilit-selam.py /usr/bin/okulix-kilit-ayarlari
+chmod 0755 /usr/lib/okulix/kilit-sunucu.py /usr/lib/okulix/kilit-pam /usr/lib/okulix/ilk-kurulum.py /usr/lib/okulix/kurtarma-bandi.py /usr/lib/okulix/otomatik-giris-kapat /usr/lib/okulix/uzaktan.py /usr/lib/okulix/dokunmatik-ayar.py /usr/lib/okulix/dokunmatik-yaz
+chmod 0644 /usr/lib/okulix/kilitlib.py /usr/share/okulix/kurtarma.pub
+glib-compile-schemas /usr/share/glib-2.0/schemas
+[ -d /usr/lib/x86_64-linux-gnu/qt6/qml/QtQuick/VirtualKeyboard ] || echo "W: OKULIX kilit: Qt6 VirtualKeyboard QML module missing"
+echo "OKULIX kilit: lock screen installed"

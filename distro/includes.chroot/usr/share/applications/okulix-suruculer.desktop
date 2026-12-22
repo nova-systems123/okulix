@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Sürücüler
+Comment=Tahtanın donanımı ve internetten sürücü kurma
+Exec=/usr/lib/okulix/suruculer.py
+Icon=okulix-sorun-giderme
+Categories=System;Settings;
+Keywords=sürücü;driver;donanım;dokunmatik;wifi;firmware;

@@ -1,0 +1,8 @@
+#!/bin/sh
+# OKULIX 1.0 alfa 9: 9010 removes every *.pyc, and board users cannot write them back, so each OKULIX app
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+set -e
+python3 -m compileall -q -j 0 -x '/(test|tests|idlelib|lib2to3|turtledemo)/' \
+    /usr/lib/python3.13 /usr/lib/python3/dist-packages /usr/lib/okulix >/dev/null 2>&1 || true

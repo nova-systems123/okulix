@@ -1,0 +1,5 @@
+# OKULIX features (all from Debian trixie main, no extra repos)
+maliit-keyboard
+maliit-framework
+flatpak
+plasma-discover-backend-flatpak

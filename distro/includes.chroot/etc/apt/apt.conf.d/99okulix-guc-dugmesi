@@ -1,0 +1,2 @@
+// OKULIX: keep the power button's 30-second countdown after Plasma updates (see /usr/lib/okulix/guc-dugmesi-yama)
+DPkg::Post-Invoke { "[ -x /usr/lib/okulix/guc-dugmesi-yama ] && /usr/lib/okulix/guc-dugmesi-yama || true"; };

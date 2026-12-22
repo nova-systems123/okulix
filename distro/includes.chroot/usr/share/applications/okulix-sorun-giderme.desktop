@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Sorun Giderme
+Name[tr]=Sorun Giderme
+GenericName=Yardım rehberi
+Comment=Sık karşılaşılan sorunlar ve çözümleri
+Comment[tr]=Sık karşılaşılan sorunlar ve çözümleri
+Keywords=yardım;sorun;ses;internet;dokunmatik;projeksiyon;usb;dondu;
+Exec=okulix-sorun-giderme
+Icon=okulix-sorun-giderme
+Categories=System;Qt;
+StartupNotify=true

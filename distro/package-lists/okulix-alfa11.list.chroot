@@ -1,0 +1,7 @@
+# OKULIX alfa 11: Calamares removed (OKULIX Kur installs). These came only through it and are still needed:
+# unsquashfs (okulix-kur-motor copies the system), sfdisk (partitioning), os-prober (Windows in the boot menu),
+# cryptsetup (hook 1010).
+squashfs-tools
+fdisk
+os-prober
+cryptsetup

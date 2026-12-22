@@ -1,0 +1,40 @@
+#!/bin/sh
+# OKULIX: remove apps/services that a school board does not need.
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+LIST="partitionmanager konqueror kwrite kate zutty vim kdeconnect kwalletmanager drkonqi plasma-systemmonitor tuxpaint-config modemmanager smartmontools switcheroo-control"
+SAFE=""
+for p in $LIST; do
+  dpkg -s "$p" >/dev/null 2>&1 || continue
+  other=$(apt-get -s purge "$p" 2>/dev/null | awk '/^Purg/{print $2}' | grep -vx "$p" | grep -v -e "^$p-" -e "-data$" -e "-common$" || true)
+  if [ -z "$other" ]; then SAFE="$SAFE $p"; else echo "OKULIX sadelestir: keeping $p (would also remove: $(echo $other | tr '\n' ' '))"; fi
+done
+[ -n "$SAFE" ] && { echo "OKULIX sadelestir: purging$SAFE"; apt-get purge -y $SAFE && apt-get autoremove -y --purge; }
+mkdir -p /usr/local/share/applications
+for d in ch.openboard.OpenBoard konqbrowser org.kde.partitionmanager org.kde.kwrite org.kde.kate zutty vim \
+         org.kde.kdeconnect.app org.kde.kdeconnect.nonplasma org.kde.kdeconnect-settings org.kde.kdeconnect.sms \
+         org.kde.kwalletmanager org.kde.drkonqi.coredump.gui org.kde.plasma-systemmonitor tuxpaint-config \
+         libreoffice-draw libreoffice-math libreoffice-startcenter; do
+  [ -f "/usr/share/applications/$d.desktop" ] || continue
+  printf '[Desktop Entry]\nType=Application\nName=%s\nNoDisplay=true\nHidden=true\n' "$d" > "/usr/local/share/applications/$d.desktop"
+done
+for s in ModemManager.service smartmontools.service switcheroo-control.service \
+         drkonqi-coredump-processor@.service man-db.timer NetworkManager-wait-online.service; do
+  systemctl mask "$s" 2>/dev/null || true
+done
+for t in /usr/share/icons/Papirus /usr/share/icons/Papirus-Light /usr/share/icons/Papirus-Dark; do
+  [ -d "$t" ] || continue
+  find "$t" -path '*/places/*' -type l \( -name 'folder*' -o -name 'user-*' \) | while read -r l; do
+    tg=$(readlink "$l"); case "$tg" in folder-blue*|user-blue*) ;; *) continue ;; esac
+    new=$(echo "$tg" | sed 's/^\(folder\|user\)-blue/\1-teal/')
+    [ -e "$(dirname "$l")/$new" ] && ln -sf "$new" "$l"
+  done
+  for d in "$t"/*/apps; do
+    pl="$(dirname "$d")/places"
+    [ -e "$pl/folder-teal.svg" ] || continue
+    for n in system-file-manager org.kde.dolphin; do ln -sf ../places/folder-teal.svg "$d/$n.svg"; done
+  done
+  gtk-update-icon-cache -q -f "$t" 2>/dev/null || true
+done
+echo "OKULIX sadelestir: done"

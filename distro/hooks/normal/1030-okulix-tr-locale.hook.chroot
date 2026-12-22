@@ -1,0 +1,8 @@
+#!/bin/sh
+# Build the Turkish locale into the image itself, so the installed system and the first-boot wizard have it
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+set -e
+grep -q '^tr_TR.UTF-8 UTF-8' /etc/locale.gen || echo 'tr_TR.UTF-8 UTF-8' >> /etc/locale.gen
+locale-gen

@@ -1,0 +1,8 @@
+# OKULIX: store passwords without KDE Wallet (no "KDE Cüzdan" pop-up for teachers)
+export CHROMIUM_FLAGS="$CHROMIUM_FLAGS --password-store=basic"
+
+# OKULIX 1.0.1: on NVIDIA cards driven by nouveau (no NVIDIA driver installed) Chromium's GPU process hangs:
+# the window opens but no page ever loads. Draw in software there. Intel/AMD boards are not affected.
+if [ -d /sys/module/nouveau ]; then
+    export CHROMIUM_FLAGS="$CHROMIUM_FLAGS --disable-gpu"
+fi

@@ -1,0 +1,4 @@
+# OKULIX: Turkish on-screen keyboard
+[org.maliit.keyboard.maliit]
+enabled-languages=['tr', 'en']
+active-language='tr'

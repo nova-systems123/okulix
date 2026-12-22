@@ -1,0 +1,19 @@
+#!/usr/bin/python3 -I
+# OKULIX Kilit PAM helper (pam_exec expose_authtok), for the login screen (sddm) and the lock screen (kde). The OKULIX screens send a token "okx1<US>…" instead of a plain password; anything else is not 
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import json, os, socket, sys
+tok = sys.stdin.buffer.read(8192).split(b"\0")[0].decode("utf-8", "replace")
+if not tok.startswith("okx1\x1f") or tok.count("\x1f") < 2:
+    sys.exit(1)
+try:
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.settimeout(10)
+    s.connect("/run/okulix-kilit/pam.sock")
+    s.sendall((json.dumps({"u": os.environ.get("PAM_USER", ""), "s": os.environ.get("PAM_SERVICE", ""),
+                           "p": tok}) + "\n").encode())
+    ans = s.makefile().readline().strip()
+except OSError:
+    sys.exit(1)
+sys.exit(0 if ans == "EVET" else 1)

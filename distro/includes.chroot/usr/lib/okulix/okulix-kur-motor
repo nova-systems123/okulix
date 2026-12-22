@@ -1,0 +1,473 @@
+#!/usr/bin/python3 -I
+# OKULIX 0.8 "Artisan" installer engine (root; the OKULIX Kur screen runs it with sudo in the live session).
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import json
+import math
+import os
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+import time
+
+LIVE = "/run/live/medium"
+SQUASH = LIVE + "/live/filesystem.squashfs"
+TARGET = "/run/okulix-kur/hedef"
+LOG = "/var/log/okulix-kur.log"
+MIN_GB = 20
+ADMIN = "yonetici"
+LIVE_PKGS = ["live-boot", "live-boot-doc", "live-config", "live-config-doc", "live-config-systemd", "live-tools",
+             "live-task-localisation", "live-task-recommended", "calamares-settings-debian", "calamares"]
+ADMIN_GROUPS = ["sudo", "adm", "cdrom", "floppy", "audio", "dip", "video", "plugdev", "netdev", "bluetooth",
+                "lpadmin", "scanner", "users"]
+ESP_TYPE = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
+BIOS_TYPE = "21686148-6449-6e6f-744e-656564454649"
+LINUX_TYPE = "0fc63daf-8483-4772-8e79-3d69d8477de4"
+MSR_TYPE = "e3c9e316-0b5c-4db8-817d-f92df00215ae"
+WINRE_TYPE = "de94bba4-06d1-4d40-a16a-bfd50179d6ac"
+BASIC_DATA = "ebd0a0a2-b9e5-4433-87c0-68b6b72699c7"
+
+
+class Hata(Exception):
+    pass
+
+
+def log(msg):
+    try:
+        with open(LOG, "a", encoding="utf-8") as f:
+            f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + msg + "\n")
+    except OSError:
+        pass
+
+
+def run(cmd, check=True, inp=None, env=None):
+    log("$ " + " ".join(cmd))
+    r = subprocess.run(cmd, input=inp, capture_output=True, text=True, env=env)
+    if r.stdout.strip():
+        log(r.stdout.strip()[-4000:])
+    if r.stderr.strip():
+        log("! " + r.stderr.strip()[-4000:])
+    if check and r.returncode != 0:
+        raise Hata(f"{os.path.basename(cmd[0])} başarısız oldu ({r.returncode}). Ayrıntı: {LOG}")
+    return r
+
+
+def out(**kw):
+    print(json.dumps(kw, ensure_ascii=False), flush=True)
+
+
+def lsblk():
+    r = run(["lsblk", "-J", "-b", "-p", "-o",
+             "NAME,TYPE,SIZE,MODEL,SERIAL,TRAN,RM,RO,MOUNTPOINTS,FSTYPE,PARTTYPE,PARTLABEL,LABEL,PKNAME"])
+    return json.loads(r.stdout)["blockdevices"]
+
+
+def live_disk():
+    r = run(["findmnt", "-n", "-o", "SOURCE", LIVE], check=False)
+    src = r.stdout.strip()
+    if not src:
+        return None
+    r = run(["lsblk", "-n", "-p", "-s", "-o", "NAME,TYPE", src], check=False)
+    for line in r.stdout.splitlines():
+        name, typ = (line.split() + [""])[:2]
+        if typ == "disk":
+            return name.lstrip("└─├│ ")
+    return None
+
+
+def kimlik(d):
+    return f"{(d.get('model') or '').strip()}|{(d.get('serial') or '').strip()}|{d['size']}"
+
+
+def mounted(dev):
+    return any(m for m in (dev.get("mountpoints") or []) if m) or any(mounted(c) for c in dev.get("children") or [])
+
+
+def part_table(disk):
+    r = run(["sfdisk", "-J", disk], check=False)
+    if r.returncode != 0 or not r.stdout.strip():
+        return None
+    return json.loads(r.stdout)["partitiontable"]
+
+
+def free_regions(disk, pt):
+    r = run(["sfdisk", "-F", "-q", disk], check=False)
+    regs = []
+    for line in r.stdout.splitlines():
+        f = line.split()
+        if len(f) >= 3 and f[0].isdigit():
+            start, end = int(f[0]), int(f[1])
+            regs.append((start, end, (end - start + 1) * pt.get("sectorsize", 512)))
+    return regs
+
+
+def windows_info(disk, pt):
+    parts = (pt or {}).get("partitions", [])
+    blk = {c["name"]: c for d in lsblk() if d["name"] == disk for c in d.get("children") or []}
+    ntfs = []
+    for p in parts:
+        c = blk.get(p["node"], {})
+        if c.get("fstype") in ("ntfs", "BitLocker") and (p.get("type", "").lower() in (BASIC_DATA, "7")):
+            ntfs.append({"node": p["node"], "boyut": p["size"] * pt.get("sectorsize", 512),
+                         "bitlocker": c.get("fstype") == "BitLocker", "etiket": c.get("label") or ""})
+    ntfs.sort(key=lambda x: -x["boyut"])
+    esp = [p["node"] for p in parts if p.get("type", "").lower() == ESP_TYPE]
+    return ntfs, esp
+
+
+def diskler():
+    live = live_disk()
+    efi = os.path.isdir("/sys/firmware/efi")
+    res = []
+    for d in lsblk():
+        if d.get("type") != "disk" or d["name"] == live or d.get("ro") or d["size"] < MIN_GB * 1024 ** 3:
+            continue
+        if d["name"].startswith(("/dev/zram", "/dev/loop", "/dev/sr")):
+            continue
+        pt = part_table(d["name"])
+        ntfs, esp = windows_info(d["name"], pt) if pt else ([], [])
+        free = max([x[2] for x in free_regions(d["name"], pt)] + [0]) if pt and pt.get("label") == "gpt" else 0
+        res.append({"disk": d["name"], "kimlik": kimlik(d), "model": (d.get("model") or "Disk").strip(),
+                    "boyut": d["size"], "usb": d.get("tran") == "usb" or bool(d.get("rm")),
+                    "kullanimda": mounted(d), "tablo": (pt or {}).get("label", ""),
+                    "windows": bool(ntfs), "bitlocker": any(x["bitlocker"] for x in ntfs),
+                    "bos": free, "efi_var": bool(esp),
+                    "yanina_olur": efi and (pt or {}).get("label") == "gpt" and bool(ntfs) and bool(esp)})
+    return {"efi": efi, "diskler": res}
+
+
+def kucultme_dene(disk):
+    pt = part_table(disk)
+    if not pt or pt.get("label") != "gpt":
+        return {"olur": False, "neden": "Bu diskte Windows'un yanına kurulum desteklenmiyor (GPT değil)."}
+    ntfs, esp = windows_info(disk, pt)
+    if not ntfs or not esp:
+        return {"olur": False, "neden": "Bu diskte UEFI ile kurulu bir Windows bulunamadı."}
+    w = ntfs[0]
+    free = max([x[2] for x in free_regions(disk, pt)] + [0])
+    base = {"bolum": w["node"], "windows_boyut": w["boyut"], "bos": free}
+    if w["bitlocker"]:
+        return dict(base, olur=free >= MIN_GB * 1024 ** 3, kucultme=False,
+                    neden="Windows diski BitLocker ile şifreli; küçültülemez. Yalnızca boş alana kurulabilir.")
+    r = run(["ntfsresize", "--info", "--force", "--no-action", w["node"]], check=False)
+    txt = r.stdout + r.stderr
+    if r.returncode != 0 or "hibernat" in txt.lower() or "unsafe state" in txt.lower():
+        why = ("Windows hazırda bekletmede ya da Hızlı Başlatma açık. Windows'u açın, Hızlı Başlatma'yı kapatın ve "
+               "Windows'u 'Yeniden başlat' ile kapatın; sonra tekrar deneyin.") if ("hibernat" in txt.lower() or
+                                                                                     "unsafe" in txt.lower()) \
+            else "Windows diskinde hata var. Windows'ta 'chkdsk /f' çalıştırıp tekrar deneyin."
+        return dict(base, olur=free >= MIN_GB * 1024 ** 3, kucultme=False, neden=why)
+    m = re.search(r"You might resize at (\d+) bytes", txt)
+    if not m:
+        return dict(base, olur=free >= MIN_GB * 1024 ** 3, kucultme=False, neden="Windows diskinin boyutu okunamadı.")
+    min_bytes = int(m.group(1))
+    keep = min_bytes + 10 * 1024 ** 3
+    max_okulix = w["boyut"] - keep + free
+    return dict(base, olur=max_okulix >= MIN_GB * 1024 ** 3, kucultme=True, windows_en_az=keep,
+                okulix_en_cok=max_okulix, neden="" if max_okulix >= MIN_GB * 1024 ** 3 else
+                "Windows diskinde OKULIX için yeterli boş yer yok (en az 20 GB gerekir).")
+
+
+class Kur:
+    def __init__(self, plan):
+        self.p = plan
+        self.efi = os.path.isdir("/sys/firmware/efi")
+        self.mounts = []
+        self.step_base = 0
+
+    def say(self, yuzde, adim, mesaj=""):
+        out(yuzde=round(yuzde, 1), adim=adim, mesaj=mesaj)
+        log(f"[{yuzde:.0f}%] {adim} {mesaj}")
+
+    def check(self):
+        disk = self.p.get("disk", "")
+        info = {d["disk"]: d for d in diskler()["diskler"]}
+        if disk not in info:
+            raise Hata("Bu disk kullanılamaz (kurulum belleği ya da çok küçük).")
+        d = info[disk]
+        if d["kimlik"] != self.p.get("kimlik"):
+            raise Hata("Disk değişmiş görünüyor. Kurulumu baştan başlatın.")
+        if d["kullanimda"]:
+            raise Hata("Bu diskin bir bölümü şu an kullanımda. Bilgisayarı yeniden başlatıp tekrar deneyin.")
+        if not os.path.exists(SQUASH):
+            raise Hata("Kurulacak sistem bulunamadı (canlı sistem dosyası yok).")
+        if len(self.p.get("sifre", "")) < 6:
+            raise Hata("Yönetici şifresi en az 6 karakter olmalı.")
+        if self.p.get("yontem") not in ("sil", "yanina"):
+            raise Hata("Geçersiz kurulum yöntemi.")
+        if self.p["yontem"] == "yanina" and not (self.efi and d["yanina_olur"]):
+            raise Hata("Bu bilgisayarda Windows'un yanına kurulum yapılamıyor.")
+        self.disk = disk
+
+    def node(self, n):
+        return f"{self.disk}p{n}" if self.disk[-1].isdigit() else f"{self.disk}{n}"
+
+    def partition_erase(self):
+        self.say(2, "Disk hazırlanıyor", "Eski bölümler siliniyor")
+        run(["wipefs", "-a", "-f", self.disk])
+        layout = ("label: gpt\n"
+                  f"size=1MiB, type={BIOS_TYPE}, name=bios\n"
+                  f"size=512MiB, type={ESP_TYPE}, name=EFI\n"
+                  f"type={LINUX_TYPE}, name=OKULIX\n")
+        run(["sfdisk", "--wipe", "always", "--wipe-partitions", "always", self.disk], inp=layout)
+        run(["partprobe", self.disk], check=False)
+        run(["udevadm", "settle"], check=False)
+        self.esp, self.root, self.esp_new = self.node(2), self.node(3), True
+
+    def partition_beside(self):
+        want = int(self.p.get("boyut_gb", 0)) * 1024 ** 3
+        if want < MIN_GB * 1024 ** 3:
+            raise Hata("OKULIX için en az 20 GB ayırın.")
+        pt = part_table(self.disk)
+        ss = pt.get("sectorsize", 512)
+        free = max(free_regions(self.disk, pt), key=lambda x: x[2], default=(0, 0, 0))
+        if free[2] < want:
+            self.shrink_windows(want - free[2], pt)
+            pt = part_table(self.disk)
+            free = max(free_regions(self.disk, pt), key=lambda x: x[2], default=(0, 0, 0))
+            if free[2] < MIN_GB * 1024 ** 3:
+                raise Hata("Windows küçültüldü ama yeterli boş alan oluşmadı.")
+        size_sec = min(free[2], want) // ss
+        self.say(14, "Disk hazırlanıyor", "OKULIX bölümü oluşturuluyor")
+        before = {p["node"] for p in pt["partitions"]}
+        run(["sfdisk", "--append", "--no-reread", self.disk],
+            inp=f"start={free[0]}, size={size_sec}, type={LINUX_TYPE}, name=OKULIX\n")
+        run(["partprobe", self.disk], check=False)
+        run(["udevadm", "settle"], check=False)
+        pt = part_table(self.disk)
+        new = [p["node"] for p in pt["partitions"] if p["node"] not in before]
+        if len(new) != 1:
+            raise Hata("Yeni bölüm bulunamadı.")
+        esp = [p["node"] for p in pt["partitions"] if p.get("type", "").lower() == ESP_TYPE]
+        self.root, self.esp, self.esp_new = new[0], esp[0], False
+
+    def shrink_windows(self, need, pt):
+        k = kucultme_dene(self.disk)
+        if not k.get("kucultme"):
+            raise Hata(k.get("neden") or "Windows küçültülemiyor.")
+        part = next(p for p in pt["partitions"] if p["node"] == k["bolum"])
+        ss = pt.get("sectorsize", 512)
+        cur = part["size"] * ss
+        new_fs = cur - need
+        new_fs -= new_fs % (1024 ** 2)
+        if new_fs < k["windows_en_az"]:
+            raise Hata("Windows bu kadar küçültülemez. OKULIX için daha az yer ayırın.")
+        self.say(4, "Windows küçültülüyor", "Önce deneme yapılıyor (hiçbir şey değişmez)")
+        r = run(["ntfsresize", "--no-action", "--size", str(new_fs), k["bolum"]], check=False)
+        if r.returncode != 0:
+            raise Hata("Windows küçültme denemesi geçmedi; hiçbir şey değiştirilmedi.")
+        self.say(6, "Windows küçültülüyor", "Bu birkaç dakika sürebilir. Bilgisayarı kapatmayın.")
+        run(["ntfsresize", "--force", "--size", str(new_fs), k["bolum"]], inp="y\n")
+        new_sec = math.ceil(new_fs / ss)
+        new_sec += (-new_sec) % (1024 ** 2 // ss)
+        num = re.search(r"(\d+)$", k["bolum"]).group(1)
+        run(["sfdisk", "--no-reread", "-N", num, self.disk], inp=f"{part['start']}, {new_sec}\n")
+        run(["partprobe", self.disk], check=False)
+        run(["udevadm", "settle"], check=False)
+        log(f"Windows {k['bolum']} shrunk to {new_fs} bytes")
+
+    def mkfs(self):
+        self.say(16, "Disk hazırlanıyor", "Dosya sistemi oluşturuluyor")
+        if self.esp_new:
+            run(["mkfs.vfat", "-F", "32", "-n", "OKULIX-EFI", self.esp])
+        run(["mkfs.ext4", "-F", "-q", "-L", "OKULIX", self.root])
+        os.makedirs(TARGET, exist_ok=True)
+        self.mount(self.root, TARGET)
+        os.makedirs(TARGET + "/boot/efi", exist_ok=True)
+        self.mount(self.esp, TARGET + "/boot/efi")
+
+    def mount(self, src, dst, *opts):
+        run(["mount", *opts, src, dst])
+        self.mounts.append(dst)
+
+    def copy(self):
+        self.say(18, "OKULIX kopyalanıyor", "Dosyalar diske açılıyor")
+        p = subprocess.Popen(["unsquashfs", "-f", "-percentage", "-d", TARGET, SQUASH],
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
+        last = -1
+        for line in p.stdout:
+            m = re.findall(r"(\d+)", line.strip())
+            if m and line.strip().isdigit():
+                v = int(m[-1])
+                if v != last:
+                    last = v
+                    self.say(18 + v * 0.57, "OKULIX kopyalanıyor", f"%{v}")
+        if p.wait() != 0:
+            raise Hata(f"Dosyalar kopyalanamadı. Ayrıntı: {LOG}")
+
+    def chroot(self, *cmd, check=True, inp=None):
+        env = {"PATH": "/usr/sbin:/usr/bin:/sbin:/bin", "DEBIAN_FRONTEND": "noninteractive", "LANG": "C.UTF-8"}
+        return run(["chroot", TARGET, *cmd], check=check, inp=inp, env=env)
+
+    def bind(self):
+        for d in ("dev", "dev/pts", "proc", "sys", "run"):
+            os.makedirs(f"{TARGET}/{d}", exist_ok=True)
+            self.mount(f"/{d}", f"{TARGET}/{d}", "--bind")
+        if self.efi and os.path.isdir("/sys/firmware/efi/efivars"):
+            self.mount("efivarfs", f"{TARGET}/sys/firmware/efi/efivars", "-t", "efivarfs")
+        os.makedirs(TARGET + "/media/okulix-kur", exist_ok=True)
+        self.mount(LIVE, TARGET + "/media/okulix-kur", "--bind")
+
+    def uuid(self, dev):
+        return run(["blkid", "-s", "UUID", "-o", "value", dev]).stdout.strip()
+
+    def configure(self):
+        self.say(76, "Sistem ayarlanıyor", "Disk bilgileri yazılıyor")
+        swap_gb = 4 if self.p.get("yontem") == "sil" or int(self.p.get("boyut_gb", 0)) >= 40 else 2
+        run(["fallocate", "-l", f"{swap_gb}G", TARGET + "/swapfile"])
+        os.chmod(TARGET + "/swapfile", 0o600)
+        run(["mkswap", TARGET + "/swapfile"])
+        with open(TARGET + "/etc/fstab", "w") as f:
+            f.write("# OKULIX — written by OKULIX Kur\n"
+                    f"UUID={self.uuid(self.root)}  /          ext4  errors=remount-ro  0 1\n"
+                    f"UUID={self.uuid(self.esp)}  /boot/efi  vfat  umask=0077  0 1\n"
+                    "/swapfile  none  swap  sw  0 0\n")
+        open(TARGET + "/etc/machine-id", "w").close()
+        try:
+            os.unlink(TARGET + "/var/lib/dbus/machine-id")
+        except FileNotFoundError:
+            pass
+        host = "okulix-" + secrets.token_hex(2)
+        with open(TARGET + "/etc/hostname", "w") as f:
+            f.write(host + "\n")
+        with open(TARGET + "/etc/hosts", "w") as f:
+            f.write(f"127.0.0.1\tlocalhost\n127.0.1.1\t{host}\n::1\tlocalhost ip6-localhost ip6-loopback\n"
+                    "ff02::1\tip6-allnodes\nff02::2\tip6-allrouters\n")
+        with open(TARGET + "/etc/default/locale", "w") as f:
+            f.write('LANG="tr_TR.UTF-8"\n')
+        with open(TARGET + "/etc/default/keyboard", "w") as f:
+            f.write('XKBMODEL="pc105"\nXKBLAYOUT="tr"\nXKBVARIANT=""\nXKBOPTIONS=""\nBACKSPACE="guess"\n')
+        try:
+            os.unlink(TARGET + "/etc/localtime")
+        except FileNotFoundError:
+            pass
+        os.symlink("/usr/share/zoneinfo/Europe/Istanbul", TARGET + "/etc/localtime")
+        with open(TARGET + "/etc/timezone", "w") as f:
+            f.write("Europe/Istanbul\n")
+        try:
+            with open(TARGET + "/etc/locale.gen", encoding="utf-8") as f:
+                gen = f.read()
+        except FileNotFoundError:
+            gen = ""
+        if not any(l.strip().startswith("tr_TR.UTF-8") for l in gen.splitlines()):
+            with open(TARGET + "/etc/locale.gen", "a", encoding="utf-8") as f:
+                f.write("\ntr_TR.UTF-8 UTF-8\n")
+        self.chroot("locale-gen", check=False)
+
+        self.say(79, "Sistem ayarlanıyor", "Yönetici hesabı açılıyor")
+        groups = [g for g in ADMIN_GROUPS if self.chroot("getent", "group", g, check=False).returncode == 0]
+        self.chroot("useradd", "-m", "-s", "/bin/bash", "-c", "Yönetici", "-G", ",".join(groups), ADMIN)
+        self.chroot("chpasswd", inp=f"{ADMIN}:{self.p['sifre']}\n")
+        self.chroot("chpasswd", inp=f"root:{self.p['sifre']}\n")
+        self.chroot("/usr/lib/okulix/otomatik-giris-kapat", check=False)
+        os.makedirs(TARGET + "/etc/sddm.conf.d", exist_ok=True)
+        with open(TARGET + "/etc/sddm.conf.d/90-okulix-ilk-kurulum.conf", "w", encoding="utf-8") as f:
+            f.write(f"# OKULIX: removed after the first-boot setup\n[Autologin]\nUser={ADMIN}\nSession=plasma.desktop\nRelogin=false\n")
+
+    def packages(self):
+        self.say(81, "Sistem ayarlanıyor", "Canlı sistem parçaları kaldırılıyor")
+        src = TARGET + "/etc/apt/sources.list.d/okulix-kur.list"
+        with open(src, "w") as f:
+            f.write("deb [trusted=yes] file:/media/okulix-kur trixie main\n")
+        try:
+            self.chroot("apt-get", "-o", "Dir::Etc::sourcelist=sources.list.d/okulix-kur.list",
+                        "-o", "Dir::Etc::sourceparts=-", "-o", "APT::Get::List-Cleanup=0", "update")
+            self.chroot("apt-get", "-y", "purge", *[p for p in LIVE_PKGS if self.chroot(
+                "dpkg-query", "-W", "-f=${Status}", p, check=False).stdout.startswith("install")])
+            self.say(85, "Açılış yükleyicisi kuruluyor", "")
+            boot = (["grub-efi-amd64", "grub-efi-amd64-signed", "shim-signed", "efibootmgr"] if self.efi
+                    else ["grub-pc"])
+            self.chroot("apt-get", "-y", "-o", "Dir::Etc::sourcelist=sources.list.d/okulix-kur.list",
+                        "-o", "Dir::Etc::sourceparts=-", "install", *boot)
+        finally:
+            os.unlink(src)
+            self.chroot("apt-get", "update", check=False)
+        for f in ("/usr/lib/okulix/okulix-kur", "/usr/lib/okulix/okulix-kur-motor", "/usr/lib/okulix/okulix-kur-baslat",
+                  "/etc/xdg/autostart/okulix-kur.desktop", "/usr/share/applications/okulix-kur.desktop"):
+            try:
+                os.unlink(TARGET + f)
+            except FileNotFoundError:
+                pass
+        shutil.rmtree(TARGET + "/usr/share/okulix/kur", ignore_errors=True)
+
+    def bootloader(self):
+        self.say(90, "Açılış yükleyicisi kuruluyor", "")
+        if self.p["yontem"] == "yanina":
+            g = TARGET + "/etc/default/grub"
+            txt = open(g).read() if os.path.exists(g) else ""
+            if "GRUB_DISABLE_OS_PROBER" not in txt:
+                with open(g, "a") as f:
+                    f.write("\n# OKULIX: show Windows in the boot menu\nGRUB_DISABLE_OS_PROBER=false\n")
+            with open(TARGET + "/etc/adjtime", "w") as f:
+                f.write("0.0 0 0.0\n0\nLOCAL\n")
+            log("hardware clock set to local time (Windows on this disk)")
+        if self.efi:
+            self.chroot("grub-install", "--target=x86_64-efi", "--efi-directory=/boot/efi",
+                        "--bootloader-id=OKULIX", "--recheck")
+            if self.p["yontem"] == "sil":
+                self.chroot("/usr/lib/okulix/efi-yedek", check=False)
+        else:
+            self.chroot("grub-install", "--target=i386-pc", "--recheck", self.disk)
+        self.say(93, "Son dokunuşlar", "Açılış hazırlanıyor")
+        self.chroot("update-initramfs", "-u", "-k", "all")
+        self.chroot("update-grub")
+
+    def cleanup(self):
+        for m in reversed(self.mounts):
+            run(["umount", "-l", m], check=False)
+        self.mounts = []
+        run(["sync"], check=False)
+
+    def go(self):
+        try:
+            self.check()
+            log(f"INSTALL disk={self.disk} yontem={self.p['yontem']} efi={self.efi}")
+            if self.p["yontem"] == "sil":
+                self.partition_erase()
+            else:
+                self.partition_beside()
+            self.mkfs()
+            self.copy()
+            self.bind()
+            self.configure()
+            self.packages()
+            self.bootloader()
+            self.say(98, "Son dokunuşlar", "Diske yazılıyor")
+            self.cleanup()
+            self.say(100, "Bitti", "")
+            out(bitti=True)
+        except Hata as e:
+            log(f"ERROR {e}")
+            self.cleanup()
+            out(hata=str(e))
+            sys.exit(1)
+        except Exception as e:  # noqa: BLE001 — anything else is also shown, never a silent stop
+            log(f"ERROR {e!r}")
+            self.cleanup()
+            out(hata=f"Beklenmeyen hata: {e}. Ayrıntı: {LOG}")
+            sys.exit(1)
+
+
+def main():
+    if os.geteuid() != 0:
+        print(json.dumps({"hata": "root gerekli"}))
+        sys.exit(2)
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "diskler":
+        print(json.dumps(diskler(), ensure_ascii=False))
+    elif cmd == "kucultme-dene" and len(sys.argv) == 3:
+        if sys.argv[2] not in {d["disk"] for d in diskler()["diskler"]}:
+            print(json.dumps({"olur": False, "neden": "Bu disk kullanılamaz."}))
+        else:
+            print(json.dumps(kucultme_dene(sys.argv[2]), ensure_ascii=False))
+    elif cmd == "kur":
+        Kur(json.loads(sys.stdin.read())).go()
+    else:
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()

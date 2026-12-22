@@ -1,0 +1,12 @@
+[Unit]
+Description=OKULIX sabah otomatik açılma alarmı (kapanırken kurulur)
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/okulix/sabah-acilis --kontrol
+ExecStop=/usr/lib/okulix/sabah-acilis --kur
+
+[Install]
+WantedBy=multi-user.target

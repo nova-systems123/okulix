@@ -1,0 +1,7 @@
+# OKULIX 0.8 Artisan: wireless screen mirroring (all Debian trixie main, no extra repos)
+uxplay
+avahi-daemon
+gstreamer1.0-plugins-base
+gstreamer1.0-plugins-good
+gstreamer1.0-plugins-bad
+gstreamer1.0-libav

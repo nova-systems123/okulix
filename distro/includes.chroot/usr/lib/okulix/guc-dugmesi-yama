@@ -1,0 +1,34 @@
+#!/usr/bin/python3
+# OKULIX 1.0 alfa 11: the power button counts down 30 seconds, then the board switches off.
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import os
+import sys
+
+F = "/usr/share/plasma/look-and-feel/org.kde.breeze.desktop/contents/logout/Logout.qml"
+PARCALAR = [
+    ("        default:\n            return () => logoutRequested();\n",
+     "        case ShutdownType.ShutdownTypeNone:\n            return () => logoutRequested();\n"
+     "        default:   // OKULIX: the power button's screen shuts the board down after the countdown\n"
+     "            return () => softwareUpdatePending ? haltUpdateRequested() : haltRequested();\n"),
+    ("        running: !showAllOptions\n",
+     "        running: true   // OKULIX: count down on the power button's screen too\n"),
+]
+
+try:
+    s = open(F, encoding="utf-8").read()
+except OSError:
+    sys.exit(0)
+if "// OKULIX:" in s:
+    sys.exit(0)
+if any(s.count(eski) != 1 for eski, _ in PARCALAR):
+    print("guc-dugmesi-yama: Logout.qml has changed, countdown not applied", file=sys.stderr)
+    sys.exit(0)
+for eski, yeni in PARCALAR:
+    s = s.replace(eski, yeni)
+gecici = F + ".okulix"
+with open(gecici, "w", encoding="utf-8") as f:
+    f.write(s)
+os.chmod(gecici, 0o644)
+os.replace(gecici, F)

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Dokunmatik Ayarı
+Name[tr]=Dokunmatik Ayarı
+GenericName=Dokunmatik kalibrasyonu
+Comment=Dokunduğunuz yer ile ekrandaki yer farklıysa düzeltin
+Comment[tr]=Dokunduğunuz yer ile ekrandaki yer farklıysa düzeltin
+Keywords=dokunmatik;kalibrasyon;ayar;tahta;kalem;touch;calibration;
+Exec=/usr/bin/python3 /usr/lib/okulix/dokunmatik-ayar.py
+Icon=preferences-desktop-touchscreen
+Categories=Settings;HardwareSettings;Qt;

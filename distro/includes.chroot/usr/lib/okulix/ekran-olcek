@@ -1,0 +1,44 @@
+#!/usr/bin/python3 -I
+# OKULIX 1.0 alfa 10: big boards. A 65-86" 4K board at 100% shows classroom text far too small from the desks (Plasma picks the scale from the panel's physical size, which says "normal"). Once per user 
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import json
+import os
+import subprocess
+import time
+
+isaret_dir = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "okulix", "olcek")
+
+
+def ciktilar():
+    for _ in range(10):
+        try:
+            r = subprocess.run(["kscreen-doctor", "-j"], capture_output=True, text=True, timeout=10)
+            return json.loads(r.stdout).get("outputs", [])
+        except (OSError, ValueError, subprocess.SubprocessError):
+            time.sleep(2)
+    return []
+
+
+os.makedirs(isaret_dir, exist_ok=True)
+for o in ciktilar():
+    if not o.get("enabled") or not o.get("connected"):
+        continue
+    ad = o.get("name", "")
+    isaret = os.path.join(isaret_dir, ad.replace("/", "_") or "ekran")
+    mod = next((m for m in o.get("modes", []) if str(m.get("id")) == str(o.get("currentModeId"))), None)
+    if not mod:
+        continue
+    gen = int(mod.get("size", {}).get("width", 0))
+    try:
+        with open(isaret) as f:
+            if int(f.read().split()[0]) == gen:
+                continue
+    except (OSError, ValueError, IndexError):
+        pass
+    hedef = 2 if gen >= 3200 else 1.5 if gen >= 2400 else None
+    if hedef and float(o.get("scale", 1)) < hedef - 0.01:
+        subprocess.run(["kscreen-doctor", f"output.{ad}.scale.{hedef:g}"], capture_output=True, timeout=20)
+    with open(isaret, "w") as f:
+        f.write(f"{gen} {hedef or 1}\n")

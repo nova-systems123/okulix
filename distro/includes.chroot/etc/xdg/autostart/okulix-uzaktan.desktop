@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=OKULIX telefon kumandası
+Exec=/usr/bin/python3 /usr/lib/okulix/uzaktan.py
+NoDisplay=true
+OnlyShowIn=KDE;

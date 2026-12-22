@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=OKULIX ilk kurulum
+Exec=/usr/bin/python3 /usr/lib/okulix/ilk-kurulum.py --gerekirse
+NoDisplay=true
+OnlyShowIn=KDE;

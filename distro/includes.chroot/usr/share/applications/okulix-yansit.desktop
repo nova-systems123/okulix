@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Ekranı Yansıt
+Comment=Telefon veya tabletin ekranını tahtada gösterir (AirPlay)
+Exec=/usr/lib/okulix/yansit.py
+Icon=okulix-yansit
+Terminal=false
+Categories=Education;Utility;

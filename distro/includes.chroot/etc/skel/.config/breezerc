@@ -1,0 +1,11 @@
+[Common]
+OutlineIntensity=OutlineOff
+ShadowSize=ShadowVeryLarge
+ShadowStrength=70
+ShadowColor=16,36,28
+
+[Windeco]
+ButtonSize=ButtonLarge
+DrawTitleBarSeparator=false
+DrawBorderOnMaximizedWindows=false
+TitleAlignment=AlignCenterFullWidth

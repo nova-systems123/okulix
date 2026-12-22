@@ -1,0 +1,2 @@
+# OKULIX: the school panel agent (and the demo tablet server) (user session) creates a virtual touch screen
+KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"

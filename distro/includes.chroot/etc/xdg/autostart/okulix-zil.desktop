@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=OKULIX Zil
+Exec=okulix-zil
+Icon=okulix-okul-saatleri
+NoDisplay=true
+X-KDE-autostart-phase=2

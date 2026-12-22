@@ -1,0 +1,11 @@
+#!/bin/sh
+# OKULIX 1.0: the small icon in the bottom bar. The big right-hand dock normally steps aside when a window
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+exec qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '
+var ps = panels();
+for (var i = 0; i < ps.length; i++) {
+    if (ps[i].location == "right")
+        ps[i].hiding = (ps[i].hiding == "none") ? "dodgewindows" : "none";
+}'

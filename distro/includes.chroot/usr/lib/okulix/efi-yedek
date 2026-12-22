@@ -1,0 +1,23 @@
+#!/bin/sh
+# OKULIX: make the UEFI fallback path (EFI/BOOT) boot OKULIX by itself.
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+ESP=/boot/efi/EFI
+SRC=""
+for d in OKULIX okulix debian; do
+    [ -f "$ESP/$d/shimx64.efi" ] && [ -f "$ESP/$d/grub.cfg" ] && { SRC="$ESP/$d"; break; }
+done
+[ -n "$SRC" ] || { echo "OKULIX efi-yedek: no shim/grub.cfg found, skipped"; exit 0; }
+mkdir -p "$ESP/BOOT"
+cp -f "$SRC/shimx64.efi" "$ESP/BOOT/BOOTX64.EFI"
+cp -f "$SRC/grubx64.efi" "$ESP/BOOT/grubx64.efi"
+[ -f "$SRC/mmx64.efi" ] && cp -f "$SRC/mmx64.efi" "$ESP/BOOT/mmx64.efi"
+cp -f "$SRC/grub.cfg" "$ESP/BOOT/grub.cfg"
+if [ -f "$SRC/BOOTX64.CSV" ]; then
+    printf '\377\376' > "$SRC/BOOTX64.CSV"
+    printf 'shimx64.efi,OKULIX,,OKULIX\n' | iconv -f utf-8 -t utf-16le >> "$SRC/BOOTX64.CSV"
+fi
+sync
+echo "OKULIX efi-yedek: fallback EFI/BOOT now boots OKULIX (from $SRC)"
+exit 0

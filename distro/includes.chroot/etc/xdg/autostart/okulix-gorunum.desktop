@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=OKULIX Görünüm
+Comment=Tahtanın seçilen panel ve renk ayarını uygular
+Exec=/usr/lib/okulix/gorunum-uygula
+NoDisplay=true
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=1

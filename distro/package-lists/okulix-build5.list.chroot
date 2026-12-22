@@ -1,0 +1,30 @@
+# --- Office, PDF, media, everyday tools (open anything from a USB stick)
+libreoffice-impress
+libreoffice-writer
+libreoffice-calc
+libreoffice-l10n-tr
+libreoffice-kf6
+libreoffice-qt6
+hunspell-tr
+okular
+vlc
+gwenview
+ark
+kcalc
+kolourpaint
+# --- Document camera
+kamoso
+# --- School IT: nightly security updates, compressed RAM
+unattended-upgrades
+zram-tools
+# --- Education
+gcompris-qt
+kgeography
+kbruch
+kalzium
+marble
+kstars
+step
+kturtle
+tuxpaint
+libnotify-bin

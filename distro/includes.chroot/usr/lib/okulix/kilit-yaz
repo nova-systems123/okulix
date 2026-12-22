@@ -1,0 +1,385 @@
+#!/usr/bin/python3 -I
+# OKULIX Kilit admin helper (run with pkexec by Kilit Ayarları and the first-boot setup). okul (JSON on stdin: okul_kodu, okul_adi, sinif) kurulum (JSON: okul_adi, sinif, okul_kodu, ogretmen {ad, hitap}
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import json
+import os
+import sys
+
+sys.path.insert(0, "/usr/lib/okulix")
+import kilitlib as K  # noqa: E402
+
+LOG = "/var/log/okulix-kilit.log"
+
+
+def fail(msg):
+    print(json.dumps({"hata": msg}, ensure_ascii=False))
+    sys.exit(1)
+
+
+def log(msg):
+    import time
+    try:
+        with open(LOG, "a", encoding="utf-8") as f:
+            f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + msg + " (yönetici)\n")
+    except OSError:
+        pass
+
+
+def add_teacher(d):
+    ad = str(d.get("ad", "")).strip()
+    if not ad:
+        fail("Ad soyad gerekli.")
+    t = K.load_teachers()
+    u = K.username_for(ad, t)
+    pin, master = K.new_pin(t), K.new_master()
+    t[u] = K.new_teacher(ad, str(d.get("hitap", "")), pin, master)
+    K.save_teachers(t)
+    K.ensure_linux_user(u, ad)
+    log(f"NEW teacher user={u} name={ad!r}")
+    if len(t) >= 2:
+        ilk_bitti()
+    return {"ana": master, "pin": pin, "u": u, "ad": ad}
+
+
+ILK = "/etc/sddm.conf.d/90-okulix-ilk-kurulum.conf"
+
+
+def ilk_bitti():
+    try:
+        os.remove(ILK)
+        log("first-boot autologin removed")
+    except FileNotFoundError:
+        pass
+
+
+SAAT, KAPANMA, GORUNUM = "/etc/okulix/okul-saatleri.conf", "/etc/okulix/otomatik-kapanma.conf", "/etc/okulix/gorunum.conf"
+PANEL = "/etc/okulix/panel.json"
+
+
+def oku(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def wifi_aktif():
+    import subprocess
+    try:
+        r = subprocess.run(["nmcli", "-t", "-f", "NAME,TYPE,DEVICE", "connection", "show", "--active"],
+                           capture_output=True, text=True, timeout=10)
+        for line in r.stdout.splitlines():
+            ad, tur, _ = (line.rsplit(":", 2) + ["", ""])[:3]
+            if tur == "802-11-wireless":
+                g = subprocess.run(["nmcli", "-s", "-g", "802-11-wireless.ssid,802-11-wireless-security.psk",
+                                    "connection", "show", ad], capture_output=True, text=True, timeout=10)
+                v = g.stdout.splitlines()
+                return {"ssid": v[0] if v else ad, "sifre": v[1] if len(v) > 1 else ""}
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def panel_yaz(rec):
+    if not (isinstance(rec, dict) and rec.get("tuz") and rec.get("ozet") and int(rec.get("tur", 0)) >= 100000):
+        fail("Geçersiz panel şifresi kaydı.")
+    os.makedirs("/etc/okulix", exist_ok=True)
+    tmp = PANEL + ".yeni"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump({"tuz": rec["tuz"], "ozet": rec["ozet"], "tur": int(rec["tur"])}, f)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, PANEL)
+
+
+cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+AHENK_CONF = "/etc/ahenk/ahenk.conf"
+AHENKD = "/usr/share/ahenk/ahenkd.py"
+LIDER = "/etc/okulix/lider.json"
+
+
+def _ahenk_conf():
+    import configparser
+    c = configparser.ConfigParser(interpolation=None)
+    c.read(AHENK_CONF)
+    return c
+
+
+def lider_durum():
+    import subprocess
+    kurulu = os.path.exists(AHENKD) and os.path.exists(AHENK_CONF)
+    out = {"kurulu": kurulu, "bagli": False, "calisiyor": False, "sunucu": ""}
+    try:
+        out["sunucu"] = json.loads(oku(LIDER) or "{}").get("sunucu", "")
+    except ValueError:
+        pass
+    if kurulu:
+        c = _ahenk_conf()
+        out["bagli"] = bool(c.get("CONNECTION", "uid", fallback="").strip())
+        out["calisiyor"] = subprocess.run(["systemctl", "is-active", "--quiet", "ahenk.service"]).returncode == 0
+    return out
+
+
+def _lider_yaz(rec):
+    os.makedirs("/etc/okulix", exist_ok=True)
+    with open(LIDER + ".yeni", "w", encoding="utf-8") as fo:
+        json.dump(rec, fo)
+    os.chmod(LIDER + ".yeni", 0o644)
+    os.replace(LIDER + ".yeni", LIDER)
+
+
+def lider_baglan(sunucu, kullanici, sifre):
+    import re, signal, subprocess, time
+    if not os.path.exists(AHENKD):
+        fail("Bu tahtada Ahenk kurulu değil.")
+    if not re.fullmatch(r"[A-Za-z0-9.-]{1,200}", sunucu):
+        fail("Sunucu adresini kontrol edin (ör. lider.ilce.meb.gov.tr ya da 10.0.0.5).")
+    if not kullanici or not sifre:
+        fail("Lider kullanıcı adını ve şifresini yazın (okulun bilişim yöneticisinden alınır).")
+    subprocess.run(["systemctl", "disable", "--now", "ahenk.service"], capture_output=True)
+    c = _ahenk_conf()
+    if not c.has_section("CONNECTION"):
+        fail("Ahenk ayar dosyası bozuk.")
+    c.set("CONNECTION", "host", sunucu)
+    with open(AHENK_CONF, "w") as fo:
+        c.write(fo)
+    os.chmod(AHENK_CONF, 0o600)
+    p = subprocess.Popen(["/usr/bin/python3", AHENKD, "start", sunucu, kullanici, sifre, "False"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    ok = False
+    for _ in range(45):
+        time.sleep(1)
+        if _ahenk_conf().get("CONNECTION", "uid", fallback="").strip():
+            ok = True
+            break
+        if p.poll() is not None:
+            break
+    try:
+        os.killpg(p.pid, signal.SIGTERM)
+    except OSError:
+        pass
+    if not ok:
+        log(f"lider: registration with {sunucu} failed")
+        fail("Lider sunucusuna kayıt olunamadı. Adres, kullanıcı adı ve şifreyi kontrol edin; "
+             "tahta okul ağına bağlı olmalı (port 5222).")
+    subprocess.run(["systemctl", "enable", "--now", "ahenk.service"], capture_output=True)
+    _lider_yaz({"sunucu": sunucu, "bagli": True, "tarih": time.strftime("%Y-%m-%d %H:%M")})
+    log(f"lider: registered with {sunucu}")
+    print(json.dumps(lider_durum(), ensure_ascii=False))
+
+
+def lider_kes():
+    import subprocess
+    subprocess.run(["systemctl", "disable", "--now", "ahenk.service"], capture_output=True)
+    if os.path.exists(AHENK_CONF):
+        c = _ahenk_conf()
+        if c.has_section("CONNECTION"):
+            for k in ("uid", "password", "host"):
+                c.set("CONNECTION", k, "")
+            with open(AHENK_CONF, "w") as fo:
+                c.write(fo)
+            os.chmod(AHENK_CONF, 0o600)
+    for f in ("/etc/ahenk/ahenk.db", "/etc/ahenk/config.d/messaging.conf"):
+        try:
+            os.remove(f)
+        except OSError:
+            pass
+    _lider_yaz({"sunucu": "", "bagli": False})
+    log("lider: disconnected")
+
+
+if cmd == "okul":
+    d = json.load(sys.stdin)
+    if len(K.norm_code(d.get("okul_kodu", ""))) < 6:
+        fail("Okul kodu en az 6 karakter olmalı.")
+    K.write_conf(d)
+    log("school settings changed")
+elif cmd == "kurulum":
+    d = json.load(sys.stdin)
+    if len(K.norm_code(d.get("okul_kodu", ""))) < 6:
+        fail("Okul kodu en az 6 karakter olmalı.")
+    K.write_conf(d)
+    out = add_teacher(d.get("ogretmen") or {}) if d.get("ogretmen") else {}
+    log("first setup done")
+    print(json.dumps(out, ensure_ascii=False))
+elif cmd == "ilk-bitti":
+    import subprocess
+    ilk_bitti()
+    subprocess.Popen(["systemctl", "restart", "sddm.service"], start_new_session=True)
+    print("{}")
+elif cmd == "ogretmen-ekle":
+    print(json.dumps(add_teacher(json.load(sys.stdin)), ensure_ascii=False))
+elif cmd == "pin-yenile" and len(sys.argv) == 3:
+    t = K.load_teachers()
+    if sys.argv[2] not in t:
+        fail("Böyle bir öğretmen yok.")
+    pin = K.new_pin({u: r for u, r in t.items() if u != sys.argv[2]})
+    K.set_pin(t[sys.argv[2]], pin)
+    t[sys.argv[2]]["tuz"], t[sys.argv[2]]["sifre"] = K.hash_pw(pin)
+    K.save_teachers(t)
+    log(f"new PIN for user={sys.argv[2]}")
+    print(json.dumps({"pin": pin}))
+elif cmd == "liste":
+    try:
+        with open(K.STATE + "/tahta.json", encoding="utf-8") as f:
+            board = json.load(f).get("id", "")
+    except (OSError, ValueError):
+        board = ""
+    out = [{"u": u, "ad": r.get("ad", ""), "telefon": len(r.get("cihazlar", [])), "ana": bool(r.get("ana_sifre")),
+            "pin": bool(r.get("pin_ix")),
+            "son": max([x.get("son", 0) for x in r.get("cihazlar", [])] + [0])}
+           for u, r in sorted(K.load_teachers().items())]
+    print(json.dumps({"okul": K.read_conf(), "tahta": board, "ogretmenler": out}, ensure_ascii=False))
+elif cmd == "sil" and len(sys.argv) == 3:
+    t = K.load_teachers()
+    if sys.argv[2] in t:
+        t.pop(sys.argv[2])
+        K.save_teachers(t)
+        K.remove_linux_user(sys.argv[2])
+        log(f"teacher deleted user={sys.argv[2]}")
+elif cmd == "gorunum":
+    d = json.load(sys.stdin)
+    panel, renk = d.get("panel"), d.get("renk")
+    try:
+        with open("/etc/okulix/gorunum.conf", encoding="utf-8") as f:
+            eski = json.load(f).get("kilit")
+    except (OSError, ValueError):
+        eski = None
+    kilit = d.get("kilit", eski or "klasik")
+    if panel not in ("koyu", "acik") or renk not in ("yesil", "mavi", "mor", "turuncu", "visne") \
+            or kilit not in ("klasik", "buzlu"):
+        fail("Geçersiz görünüm seçimi.")
+    os.makedirs("/etc/okulix", exist_ok=True)
+    tmp = "/etc/okulix/gorunum.conf.yeni"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump({"panel": panel, "renk": renk, "kilit": kilit}, f)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, "/etc/okulix/gorunum.conf")
+    log(f"look set panel={panel} renk={renk} kilit={kilit}")
+elif cmd == "gunluk":
+    try:
+        with open(LOG, encoding="utf-8") as f:
+            print("".join(f.readlines()[-300:]))
+    except OSError:
+        print("(günlük boş)")
+elif cmd == "okul-dosyasi-olustur":
+    d = json.load(sys.stdin)
+    c = K.read_conf()
+    try:
+        gor = json.loads(oku(GORUNUM) or "{}")
+    except ValueError:
+        gor = {}
+    try:
+        panel = json.loads(oku(PANEL) or "{}")
+    except ValueError:
+        panel = {}
+    out = {"okulix_dosyasi": 1, "okul_adi": c.get("okul_adi", ""), "okul_kodu": c.get("okul_kodu", ""),
+           "okul_saatleri": oku(SAAT), "otomatik_kapanma": oku(KAPANMA),
+           "gorunum": {k: gor[k] for k in ("panel", "renk", "kilit") if k in gor},
+           "ogretmenler": [{"ad": r.get("ad", ""), "hitap": r.get("hitap", ""), "gizli": K.okul_gizli(r)}
+                           for _, r in sorted(K.load_teachers().items())]}
+    if panel.get("ozet"):
+        out["panel"] = panel
+    lid = lider_durum()
+    if lid.get("sunucu"):
+        out["lider"] = {"sunucu": lid["sunucu"]}
+    if d.get("wifi"):
+        w = wifi_aktif()
+        if w:
+            out["wifi"] = w
+    log("school file created" + (" (with Wi-Fi)" if "wifi" in out else ""))
+    print(json.dumps(out, ensure_ascii=False, indent=1))
+elif cmd == "okul-dosyasi-yukle":
+    import subprocess
+    d = json.load(sys.stdin)
+    f = d.get("dosya") or {}
+    if f.get("okulix_dosyasi") != 1:
+        fail("Bu bir OKULIX okul dosyası değil.")
+    if len(K.norm_code(f.get("okul_kodu", ""))) < 6:
+        fail("Dosyadaki okul kodu geçersiz.")
+    K.write_conf({"okul_adi": f.get("okul_adi", ""), "okul_kodu": f.get("okul_kodu", ""),
+                  "sinif": str(d.get("sinif", "")).strip()})
+    if f.get("okul_saatleri") and f.get("otomatik_kapanma"):
+        r = subprocess.run(["/usr/lib/okulix/okul-saatleri-yaz"], text=True, capture_output=True,
+                           input=f["okul_saatleri"] + "\n@@@KAPANMA@@@\n" + f["otomatik_kapanma"])
+        if r.returncode != 0:
+            fail("Dosyadaki okul saatleri okunamadı.")
+    g = f.get("gorunum") or {}
+    if g.get("panel") in ("koyu", "acik") and g.get("renk") in ("yesil", "mavi", "mor", "turuncu", "visne"):
+        os.makedirs("/etc/okulix", exist_ok=True)
+        with open(GORUNUM + ".yeni", "w", encoding="utf-8") as fo:
+            json.dump({"panel": g["panel"], "renk": g["renk"],
+                       "kilit": g.get("kilit") if g.get("kilit") in ("klasik", "buzlu") else "klasik"}, fo)
+        os.chmod(GORUNUM + ".yeni", 0o644)
+        os.replace(GORUNUM + ".yeni", GORUNUM)
+    if f.get("panel"):
+        panel_yaz(f["panel"])
+    wifi = ""
+    w = f.get("wifi") or {}
+    if w.get("ssid"):
+        a = ["nmcli", "device", "wifi", "connect", str(w["ssid"])] + (["password", str(w["sifre"])] if w.get("sifre") else [])
+        try:
+            r = subprocess.run(a, capture_output=True, text=True, timeout=40)
+            wifi = "bağlandı" if r.returncode == 0 else "bağlanamadı"
+        except (OSError, subprocess.SubprocessError):
+            wifi = "bağlanamadı"
+    t = K.load_teachers()
+    adlar = {r.get("ad", "").strip().lower(): u for u, r in t.items()}
+    yeni, ayni = [], 0
+    for o in f.get("ogretmenler") or []:
+        ad = str(o.get("ad", "")).strip()[:60]
+        if not ad:
+            continue
+        g = o.get("gizli")
+        if ad.lower() in adlar:
+            if g and K.okul_gizli_yaz(t[adlar[ad.lower()]], g):
+                ayni += 1
+            continue
+        if g:
+            u = K.username_for(ad, t)
+            rec = {"ad": ad, "hitap": (str(o.get("hitap", "")) or ad).strip()[:60], "cihazlar": [],
+                   "olusturma": int(__import__("time").time())}
+            if K.okul_gizli_yaz(rec, g):
+                t[u] = rec
+                K.save_teachers(t)
+                K.ensure_linux_user(u, ad)
+                log(f"NEW teacher user={u} name={ad!r} (school PIN)")
+                adlar[ad.lower()] = u
+                ayni += 1
+                continue
+        K.save_teachers(t)
+        yeni.append(add_teacher({"ad": ad, "hitap": o.get("hitap", "")}))
+        t = K.load_teachers()
+        adlar[ad.lower()] = yeni[-1]["u"]
+    K.save_teachers(t)
+    if len(t) >= 2:
+        ilk_bitti()
+    log(f"school file loaded: {len(yeni)} new PINs, {ayni} school PINs, wifi={wifi or '-'}")
+    print(json.dumps({"ogretmenler": [{"ad": x["ad"], "pin": x["pin"], "ana": x["ana"]} for x in yeni],
+                      "okul_pini": ayni,
+                      "wifi": wifi, "okul_adi": f.get("okul_adi", ""), "okul_kodu": f.get("okul_kodu", ""),
+                      "lider_sunucu": str((f.get("lider") or {}).get("sunucu", ""))[:200]},
+                     ensure_ascii=False))
+elif cmd == "lider-durum":
+    print(json.dumps(lider_durum(), ensure_ascii=False))
+elif cmd == "lider-baglan":
+    d = json.load(sys.stdin)
+    lider_baglan(str(d.get("sunucu", "")).strip(), str(d.get("kullanici", "")).strip(), str(d.get("sifre", "")))
+elif cmd == "lider-kes":
+    lider_kes()
+    print(json.dumps(lider_durum(), ensure_ascii=False))
+elif cmd == "panel-sifre":
+    import base64, hashlib, secrets
+    pw = str(json.load(sys.stdin).get("sifre", ""))
+    if len(pw) < 10:
+        fail("Panel şifresi en az 10 karakter olmalı.")
+    tuz = secrets.token_bytes(16)
+    tur = 300000
+    panel_yaz({"tuz": base64.b64encode(tuz).decode(), "tur": tur,
+               "ozet": base64.b64encode(hashlib.pbkdf2_hmac("sha256", pw.encode(), tuz, tur)).decode()})
+    log("school panel password set")
+    print("{}")
+else:
+    sys.exit(2)

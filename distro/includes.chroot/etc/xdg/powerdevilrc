@@ -1,0 +1,25 @@
+# OKULIX classroom power defaults (on mains power): the board never dims, never turns the
+# screen off and never goes to standby during a lesson. Energy is saved by the 18:30 automatic
+# shutdown instead (/etc/okulix/otomatik-kapanma.conf). Teachers can still change this in Ayarlar.
+[AC][Display]
+DimDisplayWhenIdle=false
+TurnOffDisplayWhenIdle=false
+
+[AC][SuspendAndShutdown]
+AutoSuspendAction=0
+# alfa 11: power button = Plasma's shut-down screen, which switches off by itself after 30 seconds
+# (İptal cancels). 16 = that screen; the countdown comes from /usr/lib/okulix/guc-dugmesi-yama.
+# Never 8: in Plasma 6.3 that switches off at once without asking. Lock screen: kilit-sunucu's own countdown.
+PowerButtonAction=16
+
+# On battery (laptops / tablets) keep normal saving
+[Battery][Display]
+DimDisplayWhenIdle=true
+DimDisplayIdleTimeoutSec=300
+TurnOffDisplayWhenIdle=true
+TurnOffDisplayIdleTimeoutSec=600
+
+[Battery][SuspendAndShutdown]
+AutoSuspendAction=1
+AutoSuspendIdleTimeoutSec=1200
+PowerButtonAction=16

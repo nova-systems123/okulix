@@ -1,0 +1,30 @@
+#!/bin/sh
+# OKULIX live session only (live-config runs this at boot; not present after install):
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+U="${LIVE_USERNAME:-user}"
+H="/home/$U"
+[ -d "$H" ] || exit 0
+mkdir -p "$H/.config"
+cat > "$H/.config/kscreenlockerrc" <<'EOT'
+[Daemon]
+Autolock=false
+LockOnResume=false
+EOT
+cat > "$H/.config/powerdevilrc" <<'EOT'
+[AC][Display]
+TurnOffDisplayWhenIdle=false
+DimDisplayWhenIdle=false
+
+[AC][SuspendAndShutdown]
+AutoSuspendAction=0
+
+[Battery][Display]
+TurnOffDisplayWhenIdle=false
+DimDisplayWhenIdle=false
+
+[Battery][SuspendAndShutdown]
+AutoSuspendAction=0
+EOT
+chown "$U:$U" "$H/.config/kscreenlockerrc" "$H/.config/powerdevilrc"

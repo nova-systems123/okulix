@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Report a Problem
+Name[tr]=Geri Bildirim / Hata Bildir
+GenericName=OKULIX Feedback
+GenericName[tr]=OKULIX Geri Bildirim
+Comment=Send a bug report or suggestion to the OKULIX team
+Comment[tr]=OKULIX ekibine hata veya öneri gönderin
+Exec=okulix-geri-bildirim
+Icon=okulix-geri-bildirim
+Terminal=false
+Categories=Qt;Utility;
+Keywords=bug;feedback;help;hata;bildir;yardım;öneri;

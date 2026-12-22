@@ -1,0 +1,10 @@
+# OKULIX build 9: QR codes for Telefondan Gönder, offline Wikipedia (kiwix-serve, opens in Chromium)
+python3-qrcode
+kiwix-tools
+# keep pkexec on the installed system (it came only via calamares and was removed with it;
+# the terminal lock and Okul Saatleri need it)
+pkexec
+# OKULIX build 10: OKULIX Tahta (own whiteboard) — PDF pages and SVG icons for PyQt6
+python3-pyqt6.qtpdf
+python3-pyqt6.qtsvg
+papirus-icon-theme

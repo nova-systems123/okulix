@@ -1,0 +1,10 @@
+#!/bin/sh
+# OKULIX 1.0.1: group for teacher accounts; /etc/sudoers.d/okulix-ogretmen lets it use sudo with the admin password.
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+set -e
+getent group okulix-ogretmen >/dev/null || groupadd --system okulix-ogretmen
+chmod 0440 /etc/sudoers.d/okulix-ogretmen
+chown root:root /etc/sudoers.d/okulix-ogretmen
+visudo -cf /etc/sudoers.d/okulix-ogretmen

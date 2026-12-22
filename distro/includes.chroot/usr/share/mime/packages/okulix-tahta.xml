@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-okulix-tahta">
+    <comment>OKULIX Tahta dersi</comment>
+    <comment xml:lang="tr">OKULIX Tahta dersi</comment>
+    <icon name="okulix-tahta"/>
+    <glob pattern="*.tahta"/>
+  </mime-type>
+</mime-info>

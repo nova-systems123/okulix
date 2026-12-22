@@ -1,0 +1,12 @@
+# OKULIX: carried on the ISO (pool) so Calamares installs the bootloader offline.
+# UEFI and BIOS are in separate files: live-build downloads each list in its own
+# apt call, and grub-efi-amd64 / grub-pc conflict with each other.
+grub-efi
+grub-efi-amd64
+grub-efi-amd64-signed
+shim-signed
+efibootmgr
+mokutil
+cryptsetup
+cryptsetup-initramfs
+keyutils

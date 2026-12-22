@@ -1,0 +1,3 @@
+# OKULIX 1.0: school panel pill on the overlay layer (above full-screen windows)
+qml6-module-org-kde-layershell
+qml-qt6

@@ -1,0 +1,97 @@
+#!/bin/sh
+# OKULIX: plain Turkish names for apps (teachers don't know "Okular" or "Kamoso").
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+w() { echo "W: OKULIX app-names: $*"; }
+mkdir -p /usr/local/share/applications || { w "mkdir failed"; exit 0; }
+
+cat > /tmp/okulix-names.tsv <<'EOF'
+chromium.desktop	İnternet	Web sitelerini açar (EBA, YouTube, Google…)	internet;tarayıcı;web;chromium;google;eba
+org.kde.dolphin.desktop	Dosyalarım	Dosyalar, klasörler ve USB bellek	dosya;klasör;usb;bellek;dolphin
+org.kde.konsole.desktop	Uçbirim (Gelişmiş)	Komut satırı — yalnızca teknik kullanım	terminal;konsol;komut
+org.kde.kwrite.desktop	Not Defteri	Basit metin yazma	not;metin;yazı;kwrite
+systemsettings.desktop	Ayarlar	Ekran, ses, dokunmatik, ağ ayarları	ayar;ayarlar;sistem
+org.kde.spectacle.desktop	Ekran Görüntüsü	Ekranın fotoğrafını çekin	ekran görüntüsü;fotoğraf;spectacle
+org.kde.khelpcenter.desktop	Yardım	Yardım belgeleri	yardım
+org.kde.kinfocenter.desktop	Sistem Bilgisi	Bu bilgisayarın donanım bilgileri	bilgi;sistem;donanım
+org.kde.plasma-systemmonitor.desktop	Görev Yöneticisi	Donan uygulamayı kapatın	görev;donma;kapat;yavaş
+org.kde.kdeconnect.app.desktop	Telefon Bağlantısı	Telefonunuzu tahtaya bağlayın	telefon;kdeconnect
+libreoffice-impress.desktop	Sunum	PowerPoint (.pptx) dosyalarını açar ve sunar	sunum;powerpoint;pptx;slayt;impress
+libreoffice-writer.desktop	Belge	Word (.docx) dosyalarını açar ve yazar	belge;word;docx;yazı;writer
+libreoffice-calc.desktop	Tablo	Excel (.xlsx) dosyalarını açar	tablo;excel;xlsx;hesap;calc
+libreoffice-draw.desktop	Çizim	Şema ve çizim belgeleri	çizim;şema;draw
+libreoffice-math.desktop	Formül	Matematik formülleri	formül;matematik;math
+libreoffice-startcenter.desktop	Ofis	Tüm ofis uygulamaları	ofis;libreoffice
+org.kde.okular.desktop	PDF Okuyucu	PDF dosyalarını açar, üzerine yazın	pdf;okuyucu;okular;kitap
+vlc.desktop	Video Oynatıcı	Video ve müzik oynatır	video;müzik;film;vlc
+org.kde.gwenview.desktop	Resimler	Fotoğraf ve resimleri gösterir	resim;fotoğraf;gwenview
+org.kde.ark.desktop	Arşiv (ZIP)	ZIP/RAR dosyalarını açar	zip;rar;arşiv;sıkıştır;ark
+org.kde.kcalc.desktop	Hesap Makinesi	Hesap makinesi	hesap;makine;kcalc
+org.kde.kolourpaint.desktop	Resim Çiz	Basit boyama programı	boya;çiz;resim;paint
+org.kde.kamoso.desktop	Belge Kamerası	Kamerayı tahtada gösterin	kamera;belge;webcam;kamoso
+org.kde.gcompris-qt.desktop	Eğitici Oyunlar	Okul öncesi ve ilkokul etkinlikleri (GCompris)	oyun;eğitim;gcompris;ilkokul
+org.kde.gcompris.desktop	Eğitici Oyunlar	Okul öncesi ve ilkokul etkinlikleri (GCompris)	oyun;eğitim;gcompris;ilkokul
+org.kde.kgeography.desktop	Coğrafya	Haritalar, iller, başkentler	coğrafya;harita;il;kgeography
+org.kde.kbruch.desktop	Kesirler	Kesir alıştırmaları	kesir;matematik;kbruch
+org.kde.kalzium.desktop	Periyodik Tablo	Elementler ve kimya	kimya;element;periyodik;kalzium
+org.kde.marble.desktop	Dünya Haritası	Dünya küresi ve haritalar	dünya;harita;küre;marble
+org.kde.kstars.desktop	Gökyüzü	Yıldızlar ve gezegenler	gökyüzü;yıldız;gezegen;astronomi;kstars
+org.kde.step.desktop	Fizik Deneyleri	Fizik simülasyonları	fizik;deney;simülasyon;step
+org.kde.kturtle.desktop	Kodlama (Kaplumbağa)	Çocuklar için programlama	kodlama;programlama;kturtle
+tuxpaint.desktop	Çocuklar için Boyama	Küçük yaşlar için boyama	boya;çocuk;tuxpaint
+EOF
+
+cat > /tmp/okulix-hide.txt <<'EOF'
+org.kde.kate.desktop
+org.kde.kmenuedit.desktop
+org.kde.plasma-welcome.desktop
+org.kde.kwalletmanager.desktop
+org.kde.kdeconnect.sms.desktop
+libreoffice-base.desktop
+libreoffice-xsltfilter.desktop
+EOF
+
+python3 -I - <<'PY' || w "python step failed"
+import os
+SRC, DST = "/usr/share/applications", "/usr/local/share/applications"
+DROP = ("Name[tr]=", "GenericName[tr]=", "Comment[tr]=", "Keywords[tr]=", "NoDisplay=")
+
+def rewrite(fid, add):
+    src = os.path.join(SRC, fid)
+    if not os.path.exists(src):
+        print(f"W: OKULIX app-names: {fid} not found (package missing?)"); return
+    lines = open(src, encoding="utf-8").read().splitlines()
+    out, section, orig_name, done, present = [], None, "", False, set()
+    for ln in lines:
+        s = ln.strip()
+        if s.startswith("[") and s.endswith("]"):
+            section = s
+        if section == "[Desktop Entry]":
+            if ln.startswith("Name="): orig_name = ln[5:]
+            if "=" in ln: present.add(ln.split("=", 1)[0])
+            if ln.startswith(DROP): continue
+        out.append(ln)
+        if s == "[Desktop Entry]" and not done:
+            out.append("@@ADD@@"); done = True
+    add = [a.replace("@ORIG@", orig_name) for a in add]
+    for a2 in list(add):
+        k, v = a2.split("=", 1)
+        if k.endswith("[tr]") and k[:-4] not in present:
+            add.append(f"{k[:-4]}={v}")
+    text = "\n".join(out).replace("@@ADD@@", "\n".join(add)) + "\n"
+    open(os.path.join(DST, fid), "w", encoding="utf-8").write(text)
+    print(f"I: OKULIX app-names: {fid} -> {add[0] if add else ''}")
+
+for row in open("/tmp/okulix-names.tsv", encoding="utf-8"):
+    row = row.rstrip("\n")
+    if not row: continue
+    fid, name, comment, kw = row.split("\t")
+    rewrite(fid, [f"Name[tr]={name}", "GenericName[tr]=@ORIG@", f"Comment[tr]={comment}",
+                  f"Keywords[tr]={kw};@ORIG@;"])
+for fid in open("/tmp/okulix-hide.txt").read().split():
+    rewrite(fid, ["NoDisplay=true"])
+PY
+rm -f /tmp/okulix-names.tsv /tmp/okulix-hide.txt
+update-desktop-database /usr/local/share/applications 2>/dev/null || true
+exit 0

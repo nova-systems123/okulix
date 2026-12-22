@@ -1,0 +1,12 @@
+{
+  "KPlugin": {
+    "Id": "tr.okulix.visuel",
+    "Name": "OKULIX Visuel",
+    "Description": "OKULIX açılış ekranı",
+    "Authors": [{ "Name": "novaSystems" }],
+    "License": "GPL-3.0-or-later",
+    "Version": "0.7"
+  },
+  "X-Plasma-APIVersion": "2",
+  "KPackageStructure": "Plasma/LookAndFeel"
+}

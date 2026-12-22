@@ -1,0 +1,4 @@
+# OKULIX: compressed swap in RAM, helps 4 GB smart boards.
+ALGO=zstd
+PERCENT=50
+PRIORITY=100

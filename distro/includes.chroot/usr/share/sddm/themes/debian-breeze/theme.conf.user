@@ -1,0 +1,5 @@
+[General]
+type=image
+background=/usr/share/okulix/wallpaper.jpg
+showlogo=hidden
+color=#0f3d2a

@@ -1,0 +1,766 @@
+#!/usr/bin/python3
+# OKULIX Kur — the OKULIX 0.8 "Artisan" installer screen (replaces Calamares).
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import json
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, "/usr/lib/okulix")
+import okulixtema  # noqa: E402
+from PyQt6.QtCore import QEasingCurve, QPoint, QProcess, QPropertyAnimation, Qt, QTimer  # noqa: E402
+from PyQt6.QtGui import QColor, QFont, QGuiApplication, QPixmap  # noqa: E402
+from PyQt6.QtWidgets import (QApplication, QCheckBox, QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QLabel, QLineEdit,  # noqa: E402
+                             QProgressBar, QPushButton, QSlider, QStackedWidget, QVBoxLayout, QWidget)
+
+SAHTE = os.environ.get("OKULIX_KUR_SAHTE") == "1"
+MOTOR = "/usr/lib/okulix/okulix-kur-motor"
+SES = os.environ.get("OKULIX_KUR_SES", "/usr/share/okulix/kur/ses")
+IKON = os.environ.get("OKULIX_KUR_IKON", "/usr/share/okulix/kur/ikon")
+LOGO = os.environ.get("OKULIX_KUR_LOGO", "/usr/share/okulix/logo-green.png")
+GB = 1024 ** 3
+P = okulixtema.palet(okulixtema.gorunum()["renk"])
+G, GD, SOFT, SOFT_H, SOFT_P = P["G"], P["GD"], P["SOFT"], P["SOFT_H"], P["SOFT_P"]
+BG, TRACK, LINE, INK, MUTE, DEEP, LIGHT = P["BG"], P["TRACK"], P["LINE"], P["INK"], P["MUTE"], P["DEEP"], P["LIGHT"]
+RED, RED_SOFT = okulixtema.RED, okulixtema.RED_SOFT
+
+TIPS = [("Akıllı Tahta", "Kalemle yazın, çizin, PDF açıp üstüne yazın. Dersiniz kendiliğinden kaydedilir."),
+        ("Telefonla kilit", "Tahtadaki QR kodu OKULIX Öğretmen uygulamasıyla okutun; tahta sizi tanır."),
+        ("PIN ile giriş", "Telefonu yanında olmayan öğretmen 6 haneli PIN'iyle girer; kullanıcı adı gerekmez."),
+        ("Sınıf Araçları", "Büyük zamanlayıcı, kronometre, rastgele öğrenci seçici ve zar."),
+        ("İnternet olmadan", "Vikipedi, ders araçları ve kilit, okulun ağı olmadan da çalışır."),
+        ("Size göre", "Koyu ya da açık panel, beş renk: ilk açılışta siz seçersiniz.")]
+
+QSS = f"""
+QWidget#kok {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {BG}, stop:1 {SOFT}); }}
+QLabel {{ color: {INK}; }}
+QLabel#baslik {{ font-size: 34px; font-weight: 800; color: {DEEP}; }}
+QLabel#alt {{ font-size: 20px; color: {MUTE}; }}
+QLabel#kucuk {{ font-size: 16px; color: {MUTE}; }}
+QFrame#secim {{ background: white; border: 2px solid {LINE}; border-radius: 20px; }}
+QFrame#secim:hover {{ border-color: {SOFT_P}; }}
+QFrame#secim[secili="true"] {{ border: 2px solid {G}; background: {SOFT}; }}
+QFrame#secim[kapali="true"] {{ background: {BG}; border-color: {LINE}; }}
+QFrame#secim QLabel#st {{ font-size: 21px; font-weight: 800; color: {DEEP}; background: transparent; }}
+QFrame#secim QLabel#sd {{ font-size: 16px; color: {MUTE}; background: transparent; }}
+QFrame#secim[kapali="true"] QLabel#st {{ color: {SOFT_P}; }}
+QFrame#secim[birincil="true"] {{ background: {G}; border-color: {G}; }}
+QFrame#secim[birincil="true"] QLabel#st {{ color: white; }}
+QFrame#secim[birincil="true"] QLabel#sd {{ color: {SOFT}; }}
+QLabel#kutu {{ background: {SOFT}; border-radius: 16px; }}
+QFrame#secim[secili="true"] QLabel#kutu {{ background: white; }}
+QFrame#secim[birincil="true"] QLabel#kutu {{ background: rgba(255,255,255,0.18); }}
+QFrame#secim[kapali="true"] QLabel#kutu {{ background: {TRACK}; }}
+QLabel#adim {{ font-size: 14px; color: {MUTE}; background: rgba(255,255,255,0.7); border-radius: 13px;
+               padding: 4px 12px; }}
+QLabel#ayrac {{ color: {SOFT_P}; font-size: 18px; }}
+QLabel#adim[etkin="true"] {{ color: white; background: {G}; font-weight: 800; }}
+QLabel#adim[bitti="true"] {{ color: {G}; background: {SOFT}; font-weight: 700; }}
+QFrame#ipucu {{ background: white; border-radius: 22px; }}
+QFrame#cubuk {{ background: {G}; border-radius: 3px; }}
+QLabel#surum {{ font-size: 13px; color: {MUTE}; }}
+QPushButton#kart {{ background: white; border: 2px solid transparent; border-radius: 26px; padding: 26px 30px;
+                    text-align: left; font-size: 22px; font-weight: 700; color: {DEEP}; }}
+QPushButton#kart:hover {{ border-color: {SOFT_P}; }}
+QPushButton#kart:checked {{ border: 3px solid {G}; background: {SOFT}; }}
+QPushButton#kart:disabled {{ color: {SOFT_P}; background: {BG}; }}
+QPushButton#buyuk {{ background: {G}; color: white; border: none; border-radius: 22px; padding: 13px 44px;
+                     font-size: 22px; font-weight: 800; min-height: 34px; }}
+QPushButton#buyuk:disabled {{ background: {SOFT_P}; }}
+QPushButton#kirmizi {{ background: {RED}; color: white; border: none; border-radius: 22px; padding: 13px 44px;
+                       font-size: 22px; font-weight: 800; }}
+QPushButton#kirmizi:disabled {{ background: {RED_SOFT}; }}
+QPushButton#yumusak {{ background: {SOFT}; color: {GD}; border: none; border-radius: 22px; padding: 13px 30px;
+                       font-size: 20px; font-weight: 700; }}
+QPushButton#geri {{ background: transparent; color: {MUTE}; border: none; font-size: 19px; padding: 14px 20px; }}
+QLineEdit {{ font-size: 24px; padding: 14px 18px; border-radius: 18px; border: 2px solid {TRACK}; background: white; }}
+QLineEdit:focus {{ border-color: {G}; }}
+QProgressBar {{ border: none; border-radius: 12px; background: {TRACK}; height: 24px; }}
+QProgressBar::chunk {{ border-radius: 12px; background: {G}; }}
+QFrame#uyari {{ background: {RED_SOFT}; border-radius: 26px; }}
+QFrame#beyaz {{ background: white; border-radius: 26px; }}
+QCheckBox {{ font-size: 20px; spacing: 14px; }}
+QCheckBox::indicator {{ width: 30px; height: 30px; }}
+QSlider::groove:horizontal {{ height: 10px; border-radius: 5px; background: {TRACK}; }}
+QSlider::sub-page:horizontal {{ border-radius: 5px; background: {G}; }}
+QSlider::handle:horizontal {{ width: 34px; height: 34px; margin: -12px 0; border-radius: 17px; background: white;
+                              border: 3px solid {G}; }}
+QWidget#serit {{ background: {DEEP}; }}
+QWidget#serit QLabel {{ color: white; font-size: 15px; font-weight: 700; }}
+QWidget#serit QProgressBar {{ height: 10px; border-radius: 5px; background: {GD}; }}
+QWidget#serit QProgressBar::chunk {{ border-radius: 5px; background: {LIGHT}; }}
+QWidget#serit QPushButton {{ background: {LIGHT}; color: {DEEP}; border: none; border-radius: 13px;
+                             padding: 4px 16px; font-size: 14px; font-weight: 800; min-height: 0px; max-height: 28px; }}
+"""
+
+
+def sound(name):
+    f = os.path.join(SES, name + ".wav")
+    if os.path.exists(f):
+        try:
+            subprocess.Popen(["paplay", f], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            pass
+
+
+def size_text(b):
+    gb = b / 1000 ** 3
+    return f"{gb / 1000:.1f} TB".replace(".", ",") if gb >= 1000 else f"{gb:.0f} GB"
+
+
+def label(text, name=None, wrap=True, align=None):
+    lb = QLabel(text)
+    if name:
+        lb.setObjectName(name)
+    lb.setWordWrap(wrap)
+    if align is not None:
+        lb.setAlignment(align)
+    return lb
+
+
+def button(text, name, cb=None):
+    b = QPushButton(text)
+    b.setObjectName(name)
+    b.setCursor(Qt.CursorShape.PointingHandCursor)
+    if cb:
+        b.clicked.connect(lambda: (sound("tik"), cb()))
+    return b
+
+
+def icon(name, color, size):
+    try:
+        svg = open(os.path.join(IKON, name + ".svg"), encoding="utf-8").read().replace("RENK", color)
+    except OSError:
+        return QPixmap()
+    pm = QPixmap()
+    pm.loadFromData(svg.encode(), "SVG")
+    return pm.scaled(size, size, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
+
+
+class Secim(QFrame):
+    def __init__(self, ikon, title, desc, cb=None, birincil=False, checkable=False):
+        super().__init__()
+        self.setObjectName("secim")
+        self.cb, self.checkable, self.ikon_ad, self.birincil = cb, checkable, ikon, birincil
+        self.setProperty("birincil", birincil)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        h = QHBoxLayout(self)
+        h.setContentsMargins(22, 11, 22, 11)
+        h.setSpacing(20)
+        self.ic = QLabel()
+        self.ic.setObjectName("kutu")
+        self.ic.setFixedSize(56, 56)
+        self.ic.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        h.addWidget(self.ic, 0, Qt.AlignmentFlag.AlignVCenter)
+        sh = QGraphicsDropShadowEffect(self)
+        sh.setBlurRadius(28)
+        sh.setOffset(0, 6)
+        sh.setColor(QColor(16, 60, 40, 28))
+        self.setGraphicsEffect(sh)
+        v = QVBoxLayout()
+        v.setSpacing(4)
+        self.t = QLabel(title)
+        self.t.setObjectName("st")
+        self.d = QLabel(desc)
+        self.d.setObjectName("sd")
+        self.d.setWordWrap(True)
+        v.addWidget(self.t)
+        v.addWidget(self.d)
+        h.addLayout(v, 1)
+        self.set_enabled(True)
+
+    def paint_icon(self):
+        col = "#ffffff" if self.birincil else (SOFT_P if self.property("kapali") else G)
+        self.ic.setPixmap(icon(self.ikon_ad, col, 30))
+
+    def set_checked(self, on):
+        self.setProperty("secili", bool(on))
+        self.style().unpolish(self)
+        self.style().polish(self)
+
+    def set_enabled(self, on, desc=None):
+        self.setProperty("kapali", not on)
+        if desc is not None:
+            self.d.setText(desc)
+        self.style().unpolish(self)
+        self.style().polish(self)
+        self.paint_icon()
+
+    def mousePressEvent(self, e):
+        if self.property("kapali") or not self.cb:
+            return
+        sound("tik")
+        self.cb()
+
+
+class Page(QWidget):
+    def __init__(self, title, sub=""):
+        super().__init__()
+        self.lay = QVBoxLayout(self)
+        self.lay.setContentsMargins(0, 0, 0, 0)
+        self.lay.setSpacing(14)
+        self.lay.addWidget(label(title, "baslik"))
+        if sub:
+            self.lay.addWidget(label(sub, "alt"))
+        self.lay.addSpacing(12)
+
+
+def motor(*args, inp=None):
+    if SAHTE:
+        if args[0] == "diskler":
+            return {"efi": True, "diskler": [
+                {"disk": "/dev/nvme0n1", "kimlik": "x", "model": "Samsung SSD 980", "boyut": 512110190592, "usb": False,
+                 "kullanimda": False, "tablo": "gpt", "windows": True, "bitlocker": False, "bos": 0, "efi_var": True,
+                 "yanina_olur": True},
+                {"disk": "/dev/sda", "kimlik": "y", "model": "WDC WD10EZEX", "boyut": 1000204886016, "usb": False,
+                 "kullanimda": False, "tablo": "", "windows": False, "bitlocker": False, "bos": 0, "efi_var": False,
+                 "yanina_olur": False}]}
+        return {"olur": True, "kucultme": True, "windows_boyut": 511 * GB, "windows_en_az": 96 * GB,
+                "okulix_en_cok": 415 * GB, "bos": 0, "neden": ""}
+    r = subprocess.run(["sudo", "-n", MOTOR, *args], input=inp, capture_output=True, text=True, timeout=120)
+    try:
+        return json.loads(r.stdout)
+    except ValueError:
+        return {"hata": (r.stderr or "Kurulum motoru yanıt vermedi.").strip()[:300]}
+
+
+def kapanis(e, kur):
+    if e.spontaneous() and not kur.running:
+        e.accept()
+        QTimer.singleShot(0, QApplication.quit)
+    else:
+        e.ignore()
+
+
+class Serit(QWidget):
+    def __init__(self, ana):
+        super().__init__()
+        self.ana = ana
+        self.setWindowTitle("OKULIX deneme şeridi")
+        self.setObjectName("serit")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint |
+                            Qt.WindowType.Tool | Qt.WindowType.WindowDoesNotAcceptFocus)
+        h = QHBoxLayout(self)
+        h.setContentsMargins(16, 6, 10, 6)
+        h.setSpacing(14)
+        logo = QLabel()
+        logo.setPixmap(QPixmap(LOGO).scaled(24, 24, Qt.AspectRatioMode.KeepAspectRatio,
+                                            Qt.TransformationMode.SmoothTransformation))
+        h.addWidget(logo)
+        self.txt = QLabel("OKULIX deneme modu")
+        h.addWidget(self.txt)
+        self.bar = QProgressBar()
+        self.bar.setTextVisible(False)
+        self.bar.setFixedWidth(360)
+        h.addWidget(self.bar)
+        self.pct = QLabel("")
+        h.addWidget(self.pct)
+        h.addStretch(1)
+        self.setFixedHeight(40)
+        self.btn = QPushButton("Kurulum ekranına dön")
+        self.btn.setFixedHeight(28)
+        self.btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.btn.clicked.connect(self.ana.geri_gel)
+        h.addWidget(self.btn)
+        self.closeEvent = lambda e: kapanis(e, self.ana)
+
+    def kwin_kurali(self, g):
+        kural = {"Description": "OKULIX deneme şeridi: ekranın üstünde", "title": "OKULIX deneme şeridi",
+                 "titlematch": "1", "position": f"{g.x()},{g.y()}", "positionrule": "2",
+                 "size": f"{g.width()},40", "sizerule": "2", "above": "true", "aboverule": "2",
+                 "noborder": "true", "noborderrule": "2", "skiptaskbar": "true", "skiptaskbarrule": "2",
+                 "skipswitcher": "true", "skipswitcherrule": "2", "acceptfocus": "false", "acceptfocusrule": "2"}
+        try:
+            w = ["kwriteconfig6", "--file", "kwinrulesrc"]
+            kurallar = subprocess.run(["kreadconfig6", "--file", "kwinrulesrc", "--group", "General", "--key", "rules"],
+                                      capture_output=True, text=True, timeout=10).stdout.strip()
+            liste = [r for r in kurallar.split(",") if r and r != "okulix-serit"] + ["okulix-serit"]
+            for k, v in kural.items():
+                subprocess.run(w + ["--group", "okulix-serit", "--key", k, v], timeout=10)
+            subprocess.run(w + ["--group", "General", "--key", "rules", ",".join(liste)], timeout=10)
+            subprocess.run(w + ["--group", "General", "--key", "count", str(len(liste))], timeout=10)
+            subprocess.run(["qdbus6", "org.kde.KWin", "/KWin", "reconfigure"], capture_output=True, timeout=10)
+        except (OSError, subprocess.SubprocessError) as e:
+            print("şerit kuralı yazılamadı:", e, file=sys.stderr)
+
+    def place(self):
+        g = QGuiApplication.primaryScreen().geometry()
+        if not getattr(self, "_kural_yazildi", False):
+            self.kwin_kurali(g)
+            self._kural_yazildi = True
+        self.setGeometry(g.x(), g.y() - 40, g.width(), 40)
+        self.anim = QPropertyAnimation(self, b"pos", self)
+        self.anim.setDuration(420)
+        self.anim.setStartValue(QPoint(g.x(), g.y() - 40))
+        self.anim.setEndValue(QPoint(g.x(), g.y()))
+        self.anim.setEasingCurve(QEasingCurve.Type.OutBack)
+        self.anim.start()
+
+    def update_state(self, running, pct, step, done, err):
+        self.bar.setVisible(running or done)
+        self.pct.setVisible(running)
+        self.bar.setValue(int(pct))
+        self.pct.setText(f"%{pct:.0f}")
+        if done:
+            self.txt.setText("✓ OKULIX kuruldu")
+            self.btn.setText("Yeniden başlat")
+        elif err:
+            self.txt.setText("Kurulum durdu")
+            self.btn.setText("Ayrıntı")
+        elif running:
+            self.txt.setText(f"OKULIX kuruluyor · {step}")
+            self.btn.setText("Kurulum ekranı")
+        else:
+            self.txt.setText("OKULIX'i deniyorsunuz")
+            self.btn.setText("OKULIX'i kur")
+
+
+class Kur(QWidget):
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("kok")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.setWindowTitle("OKULIX Kur")
+        self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
+        self.info = {"efi": True, "diskler": []}
+        self.disk = None
+        self.yontem = "sil"
+        self.running = self.done = False
+        self.err = ""
+        self.pct = 0.0
+        self.step = ""
+        self.proc = None
+        self.serit = Serit(self)
+
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        top = QHBoxLayout()
+        top.setContentsMargins(48, 22, 48, 0)
+        logo = QLabel()
+        logo.setPixmap(QPixmap(LOGO).scaled(54, 54, Qt.AspectRatioMode.KeepAspectRatio,
+                                            Qt.TransformationMode.SmoothTransformation))
+        top.addWidget(logo)
+        name = label(f"OKULIX <span style='font-weight:400; color:{MUTE}'>Kurulum</span>", wrap=False)
+        name.setStyleSheet("font-size: 22px; font-weight: 800;")
+        top.addSpacing(6)
+        top.addWidget(name)
+        top.addStretch(1)
+        self.steps = []
+        for i, t in enumerate(("Disk", "Yönetici", "Onay", "Kurulum")):
+            if i:
+                sep = QLabel("›")
+                sep.setObjectName("ayrac")
+                top.addWidget(sep)
+            lb = QLabel(f"{i + 1}  {t}")
+            lb.setObjectName("adim")
+            lb.setFixedHeight(28)
+            top.addWidget(lb)
+            self.steps.append(lb)
+        outer.addLayout(top)
+
+        self.stack = QStackedWidget()
+        wrap = QHBoxLayout()
+        wrap.setContentsMargins(0, 0, 0, 0)
+        wrap.addStretch(1)
+        wrap.addWidget(self.stack, 6)
+        wrap.addStretch(1)
+        outer.addSpacing(12)
+        outer.addLayout(wrap, 1)
+        foot = QHBoxLayout()
+        foot.setContentsMargins(48, 0, 48, 10)
+        foot.addStretch(1)
+        foot.addWidget(label("OKULIX 1.0 “Clair de lune” · Geliştiren: Rüzgar Cengiz · Debian 13 tabanlı", "surum", wrap=False))
+        outer.addLayout(foot)
+        for f in (self.p_hos, self.p_disk, self.p_sifre, self.p_onay, self.p_kur, self.p_bitti, self.p_hata):
+            page = f()
+            page.lay.addStretch(1)
+            self.stack.addWidget(page)
+        self.closeEvent = lambda e: kapanis(e, self)
+        self.show_page(0)
+
+    def p_hos(self):
+        p = Page("OKULIX'e hoş geldiniz", "Akıllı tahtalar için hazırlanmış işletim sistemi. Devam etmek için bir "
+                 "seçenek belirleyin.")
+        a = Secim("kur", "OKULIX'i kur", "Bu bilgisayara kalıcı olarak kurar. Yaklaşık 10 dakika sürer.",
+                  lambda: self.load_disks(), birincil=True)
+        b = Secim("dene", "Kurmadan dene", "Hiçbir şey değişmez. Kurulumu istediğiniz an ekranın üstündeki şeritten "
+                  "başlatabilirsiniz.", self.dene)
+        for x in (a, b):
+            x.setMinimumHeight(118)
+            p.lay.addWidget(x)
+        return p
+
+    def p_disk(self):
+        p = Page("Kurulum yeri", "OKULIX'in kurulacağı diski ve kurulum biçimini seçin.")
+        self.disk_box = QVBoxLayout()
+        self.disk_box.setSpacing(12)
+        p.lay.addLayout(self.disk_box)
+        p.lay.addSpacing(8)
+        self.how = QHBoxLayout()
+        self.how.setSpacing(18)
+        self.b_sil = Secim("sil", "Diski sil ve kur", "Diskteki her şey silinir; disk yalnızca OKULIX'e ayrılır.",
+                           lambda: self.set_how("sil"))
+        self.b_yan = Secim("yanina", "Windows'un yanına kur", "Windows kalır; açılışta hangisinin başlayacağını seçersiniz.",
+                           lambda: self.set_how("yanina"))
+        for b in (self.b_sil, self.b_yan):
+            self.how.addWidget(b)
+        p.lay.addLayout(self.how)
+        self.size_row = QWidget()
+        sr = QVBoxLayout(self.size_row)
+        sr.setContentsMargins(6, 4, 6, 0)
+        self.size_lbl = label("", "alt")
+        sr.addWidget(self.size_lbl)
+        self.slider = QSlider(Qt.Orientation.Horizontal)
+        self.slider.setMinimumHeight(38)
+        self.slider.valueChanged.connect(self.size_changed)
+        sr.addWidget(self.slider)
+        self.size_note = label("", "kucuk")
+        sr.addWidget(self.size_note)
+        self.size_row.hide()
+        p.lay.addWidget(self.size_row)
+        self.disk_err = label("", "kucuk")
+        self.disk_err.setStyleSheet(f"color: {RED}; font-size: 17px;")
+        p.lay.addWidget(self.disk_err)
+        p.lay.addLayout(self.nav(lambda: self.show_page(0), self.disk_next, "Devam"))
+        return p
+
+    def p_sifre(self):
+        p = Page("Yönetici şifresi", "Tahtanın ayarlarını yalnızca yönetici değiştirir. Bu şifreyi BT sorumlusu bilsin; "
+                 "öğretmenler tahtayı PIN'leriyle ya da telefonla açar.")
+        self.s1, self.s2 = QLineEdit(), QLineEdit()
+        for w, ph in ((self.s1, "Yönetici şifresi"), (self.s2, "Tekrar")):
+            w.setEchoMode(QLineEdit.EchoMode.Password)
+            w.setPlaceholderText(ph)
+            w.setMaximumWidth(620)
+            p.lay.addWidget(w)
+        self.s2.returnPressed.connect(self.pw_next)
+        self.pw_err = label("", "kucuk")
+        self.pw_err.setStyleSheet(f"color: {RED}; font-size: 17px;")
+        p.lay.addWidget(self.pw_err)
+        p.lay.addWidget(label("Dil Türkçe, klavye Türkçe Q, saat İstanbul olarak kurulur. Okul, sınıf ve öğretmenler "
+                              "ilk açılışta sorulur.", "kucuk"))
+        p.lay.addLayout(self.nav(lambda: self.show_page(1), self.pw_next, "Devam"))
+        return p
+
+    def p_onay(self):
+        p = Page("Onay", "Kurulum başlamadan önce son kez kontrol edin.")
+        box = QFrame()
+        box.setObjectName("uyari")
+        bl = QVBoxLayout(box)
+        bl.setContentsMargins(34, 28, 34, 28)
+        bl.setSpacing(12)
+        self.onay_txt = label("", None)
+        self.onay_txt.setStyleSheet(f"font-size: 22px; color: {INK};")
+        bl.addWidget(self.onay_txt)
+        self.anladim = QCheckBox("Okudum, onaylıyorum")
+        self.anladim.toggled.connect(lambda on: (sound("tik"), self.go_btn.setEnabled(on)))
+        bl.addWidget(self.anladim)
+        p.lay.addWidget(box)
+        row = QHBoxLayout()
+        row.addWidget(button("‹ Geri", "geri", lambda: self.show_page(2)))
+        row.addStretch(1)
+        self.go_btn = button("Kur", "kirmizi", self.start)
+        self.go_btn.setEnabled(False)
+        row.addWidget(self.go_btn)
+        p.lay.addSpacing(10)
+        p.lay.addLayout(row)
+        return p
+
+    def p_kur(self):
+        p = Page("OKULIX kuruluyor", "Lütfen bilgisayarı kapatmayın. Kurulum sürerken OKULIX'i deneyebilirsiniz.")
+        self.tip = QFrame()
+        self.tip.setObjectName("ipucu")
+        okulixtema.golge(self.tip)
+        th = QHBoxLayout(self.tip)
+        th.setContentsMargins(26, 26, 40, 26)
+        th.setSpacing(26)
+        bar = QFrame()
+        bar.setObjectName("cubuk")
+        bar.setFixedWidth(6)
+        th.addWidget(bar)
+        tl = QVBoxLayout()
+        th.addLayout(tl, 1)
+        self.tip_t = label("", None)
+        self.tip_t.setStyleSheet(f"font-size: 30px; font-weight: 800; color: {G};")
+        self.tip_s = label("", "alt")
+        tl.addWidget(self.tip_t)
+        tl.addWidget(self.tip_s)
+        self.tip.setMinimumHeight(190)
+        p.lay.addWidget(self.tip)
+        p.lay.addSpacing(10)
+        self.prog = QProgressBar()
+        self.prog.setTextVisible(False)
+        p.lay.addWidget(self.prog)
+        row = QHBoxLayout()
+        self.step_lbl = label("", "alt", wrap=False)
+        self.pct_lbl = label("", "alt", wrap=False)
+        self.pct_lbl.setStyleSheet(f"font-size: 22px; font-weight: 800; color: {G};")
+        row.addWidget(self.step_lbl)
+        row.addStretch(1)
+        row.addWidget(self.pct_lbl)
+        p.lay.addLayout(row)
+        p.lay.addSpacing(12)
+        b = button("Beklerken OKULIX'i dene", "yumusak", self.dene)
+        p.lay.addWidget(b, 0, Qt.AlignmentFlag.AlignLeft)
+        self.tip_i = 0
+        self.tip_timer = QTimer(self, interval=7000, timeout=self.next_tip)
+        return p
+
+    def p_bitti(self):
+        p = Page("Kurulum tamamlandı", "Bilgisayarı yeniden başlatın ve kurulum belleğini çıkarın. İlk açılışta okul, "
+                 "sınıf ve öğretmen hesapları birkaç adımda ayarlanır.")
+        row = QHBoxLayout()
+        row.addWidget(button("Yeniden başlat", "buyuk", self.reboot))
+        row.addWidget(button("Biraz daha dene", "yumusak", self.dene))
+        row.addStretch(1)
+        p.lay.addLayout(row)
+        return p
+
+    def p_hata(self):
+        p = Page("Kurulum tamamlanamadı", "")
+        self.err_lbl = label("", "alt")
+        p.lay.addWidget(self.err_lbl)
+        p.lay.addWidget(label("Ayrıntılar: /var/log/okulix-kur.log · Bu dosyayı OKULIX ekibine gönderebilirsiniz.",
+                              "kucuk"))
+        row = QHBoxLayout()
+        row.addWidget(button("Baştan dene", "buyuk", lambda: self.load_disks()))
+        row.addWidget(button("OKULIX'i dene", "yumusak", self.dene))
+        row.addStretch(1)
+        p.lay.addLayout(row)
+        return p
+
+    def nav(self, back, nxt, text):
+        row = QHBoxLayout()
+        row.addWidget(button("‹ Geri", "geri", back))
+        row.addStretch(1)
+        b = QPushButton(text)
+        b.setObjectName("buyuk")
+        b.setCursor(Qt.CursorShape.PointingHandCursor)
+        b.clicked.connect(nxt)
+        row.addWidget(b)
+        return row
+
+    def show_page(self, i):
+        self.stack.setCurrentIndex(i)
+        cur = {1: 0, 2: 1, 3: 2, 4: 3, 5: 3, 6: 3}.get(i, -1)
+        for k, lb in enumerate(self.steps):
+            lb.setVisible(i > 0)
+            lb.setProperty("etkin", k == cur)
+            lb.setProperty("bitti", k < cur)
+            lb.style().unpolish(lb)
+            lb.style().polish(lb)
+        for sep in self.findChildren(QLabel, "ayrac"):
+            sep.setVisible(i > 0)
+        if i == 2:
+            self.s1.setFocus()
+
+    def load_disks(self):
+        self.info = motor("diskler")
+        while self.disk_box.count():
+            w = self.disk_box.takeAt(0).widget()
+            if w:
+                w.deleteLater()
+        self.disk_cards = []
+        ds = [d for d in self.info.get("diskler", []) if not d.get("usb")] or self.info.get("diskler", [])
+        if not ds:
+            self.disk_box.addWidget(label("Kurulabilecek bir disk bulunamadı (en az 20 GB gerekir).", "alt"))
+        for d in ds:
+            extra = []
+            if d["windows"]:
+                extra.append("Windows var")
+            if d["usb"]:
+                extra.append("USB disk")
+            b = Secim("disk", f"{d['model']}  ·  {size_text(d['boyut'])}",
+                      " · ".join([d["disk"]] + extra))
+            b.cb = lambda d=d, b=b: self.pick_disk(d, b)
+            self.disk_cards.append(b)
+            self.disk_box.addWidget(b)
+        if ds:
+            self.pick_disk(ds[0], self.disk_cards[0])
+        sound("ileri")
+        self.show_page(1)
+
+    def pick_disk(self, d, card=None):
+        self.disk = d
+        for c in self.disk_cards:
+            c.set_checked(c is card)
+        self.disk_err.setText("")
+        self.b_yan.set_enabled(d["yanina_olur"], "Windows kalır; açılışta hangisinin başlayacağını seçersiniz."
+                               if d["yanina_olur"] else ("Bu diskte Windows yok." if not d["windows"]
+                                                         else "Bu bilgisayarda desteklenmiyor (UEFI ve GPT gerekir)."))
+        self.set_how("yanina" if d["yanina_olur"] else "sil")
+
+    def set_how(self, how):
+        self.yontem = how
+        self.b_sil.set_checked(how == "sil")
+        self.b_yan.set_checked(how == "yanina")
+        self.size_row.setVisible(False)
+        if how == "yanina" and self.disk:
+            k = motor("kucultme-dene", self.disk["disk"])
+            self.k = k
+            if not k.get("olur"):
+                self.disk_err.setText(k.get("neden") or "Windows'un yanına kurulamıyor.")
+                return
+            lo = 20
+            hi = int((k["okulix_en_cok"] if k.get("kucultme") else k.get("bos", 0)) // GB)
+            self.slider.setRange(lo, max(lo, hi))
+            self.slider.setValue(max(lo, min(hi, 60)))
+            self.size_row.setVisible(True)
+            self.disk_err.setText(k.get("neden", "") if not k.get("kucultme") else "")
+            self.size_changed(self.slider.value())
+
+    def size_changed(self, v):
+        k = getattr(self, "k", {})
+        win = (k.get("windows_boyut", 0) + k.get("bos", 0)) / GB - v
+        self.size_lbl.setText(f"OKULIX: <b>{v} GB</b>   ·   Windows: <b>{max(0, win):.0f} GB</b>")
+        self.size_note.setText("Windows küçültülecek. Önemli dosyalarınızın yedeği olsun." if k.get("kucultme") and
+                               v * GB > k.get("bos", 0) else "Windows'a dokunulmaz; boş alana kurulur.")
+
+    def disk_next(self):
+        if not self.disk:
+            return
+        if self.yontem == "yanina" and not self.size_row.isVisible():
+            sound("hata")
+            return
+        sound("ileri")
+        self.show_page(2)
+
+    def pw_next(self):
+        if len(self.s1.text()) < 6:
+            sound("hata")
+            return self.pw_err.setText("En az 6 karakter olmalı.")
+        if self.s1.text() != self.s2.text():
+            sound("hata")
+            return self.pw_err.setText("İki şifre aynı değil.")
+        self.pw_err.setText("")
+        d = self.disk
+        if self.yontem == "sil":
+            self.onay_txt.setText(f"<b>{d['model']} ({size_text(d['boyut'])})</b> diskindeki <b>HER ŞEY SİLİNECEK</b>"
+                                  + (" — <b>Windows da</b>" if d["windows"] else "") +
+                                  ".<br><br>Bu geri alınamaz.")
+            self.go_btn.setText("Sil ve kur")
+        else:
+            v = self.slider.value()
+            shrink = self.k.get("kucultme") and v * GB > self.k.get("bos", 0)
+            self.onay_txt.setText(f"OKULIX, <b>{d['model']}</b> diskinde Windows'un yanına <b>{v} GB</b> ile kurulacak."
+                                  + ("<br><br>Windows bölümü <b>küçültülecek</b>. Elektrik kesilirse Windows zarar "
+                                     "görebilir; önemli dosyalarınızın yedeği olsun." if shrink else "") +
+                                  "<br><br>Açılışta OKULIX ya da Windows'u seçebileceksiniz.")
+            self.go_btn.setText("Kur")
+        self.anladim.setChecked(False)
+        self.go_btn.setEnabled(False)
+        sound("uyari")
+        self.show_page(3)
+
+    def start(self):
+        plan = {"disk": self.disk["disk"], "kimlik": self.disk["kimlik"], "yontem": self.yontem,
+                "boyut_gb": self.slider.value(), "sifre": self.s1.text()}
+        self.s1.clear()
+        self.s2.clear()
+        self.running, self.done, self.err, self.pct = True, False, "", 0.0
+        QApplication.instance().setProperty("okulix_mesgul", True)
+        self.step = "Başlıyor"
+        sound("basla")
+        self.show_page(4)
+        self.next_tip()
+        self.tip_timer.start()
+        self.buf = ""
+        self.proc = QProcess(self)
+        self.proc.readyReadStandardOutput.connect(self.read)
+        self.proc.finished.connect(self.finished)
+        if SAHTE:
+            self.proc.start("python3", ["-c", "import json,time\nfor i in range(0,101,2):\n"
+                                        " print(json.dumps({'yuzde':i,'adim':'OKULIX kopyalanıyor','mesaj':''}),"
+                                        "flush=True); time.sleep(.15)\nprint(json.dumps({'bitti':True}),flush=True)"])
+        else:
+            self.proc.start("sudo", ["-n", MOTOR, "kur"])
+            self.proc.write(json.dumps(plan).encode())
+            self.proc.closeWriteChannel()
+        plan.clear()
+
+    def read(self):
+        self.buf += bytes(self.proc.readAllStandardOutput()).decode("utf-8", "replace")
+        while "\n" in self.buf:
+            line, self.buf = self.buf.split("\n", 1)
+            try:
+                d = json.loads(line)
+            except ValueError:
+                continue
+            if "yuzde" in d:
+                self.pct = float(d["yuzde"])
+                self.step = d.get("adim", "")
+                self.prog.setValue(int(self.pct))
+                self.pct_lbl.setText(f"%{self.pct:.0f}")
+                self.step_lbl.setText(self.step + (f" · {d['mesaj']}" if d.get("mesaj") and
+                                                   not d["mesaj"].startswith("%") else ""))
+            if d.get("bitti"):
+                self.done = True
+            if d.get("hata"):
+                self.err = d["hata"]
+            self.serit.update_state(self.running, self.pct, self.step, self.done, self.err)
+
+    def finished(self, code, _status):
+        self.running = False
+        QApplication.instance().setProperty("okulix_mesgul", False)
+        self.tip_timer.stop()
+        if self.done and not self.err:
+            sound("bitti")
+            self.show_page(5)
+        else:
+            sound("hata")
+            self.err_lbl.setText(self.err or f"Kurulum beklenmedik şekilde durdu (kod {code}).")
+            self.show_page(6)
+        self.serit.update_state(False, self.pct, self.step, self.done, self.err)
+        if self.serit.isVisible() and self.err:
+            self.geri_gel()
+
+    def next_tip(self):
+        t, s = TIPS[self.tip_i % len(TIPS)]
+        self.tip_i += 1
+        self.tip_t.setText(t)
+        self.tip_s.setText(s)
+
+    def dene(self):
+        self.hide()
+        self.serit.update_state(self.running, self.pct, self.step, self.done, self.err)
+        self.serit.place()
+        self.serit.show()
+
+    def geri_gel(self):
+        if self.done and not self.running and self.stack.currentIndex() == 5 and self.serit.isVisible() \
+                and self.serit.btn.text() == "Yeniden başlat":
+            return self.reboot()
+        sound("tik")
+        self.serit.hide()
+        self.showFullScreen()
+        self.raise_()
+        self.activateWindow()
+
+    def reboot(self):
+        if SAHTE:
+            print("(sahte) yeniden başlat")
+            return QApplication.quit()
+        subprocess.Popen(["systemctl", "reboot"])
+
+
+def main():
+    live = os.path.isdir("/run/live/medium")
+    if not (live or SAHTE):
+        print("OKULIX Kur yalnızca kurulum belleğinden açılan canlı sistemde çalışır.")
+        return 0
+    app = QApplication(sys.argv)
+    app.setDesktopFileName("okulix-kur")
+    app.setFont(QFont("Noto Sans", 12))
+    okulixtema.uygula(app, QSS)
+    app.setQuitOnLastWindowClosed(False)
+    w = Kur()
+    w.showFullScreen()
+    sound("basla")
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

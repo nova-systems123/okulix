@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=OKULIX Kilit selam
+Exec=/usr/bin/python3 /usr/lib/okulix/kilit-selam.py
+NoDisplay=true
+OnlyShowIn=KDE;

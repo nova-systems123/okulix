@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>OKULIX Başlangıç</title>
+<style>
+  :root { --green: #0f7a55; --ink: #1d2622; --muted: #6b7570; --line: #e3e7e4; --bg: #f5f6f4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+         font-family: "Noto Sans", system-ui, sans-serif; }
+  header { display: flex; align-items: center; justify-content: space-between;
+           padding: 20px 32px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .5px; }
+  .brand img { width: 30px; height: 30px; }
+  .when { color: var(--muted); font-size: 17px; }
+  main { max-width: 880px; margin: 0 auto; padding: 6vh 24px 40px; }
+  h1 { font-size: 34px; font-weight: 600; margin: 0 0 22px; }
+  form { margin-bottom: 44px; }
+  input { width: 100%; font: inherit; font-size: 22px; padding: 16px 20px; color: var(--ink);
+          background: #fff; border: 1px solid #cfd6d2; border-radius: 12px; outline: none; }
+  input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(15,122,85,.15); }
+  h2 { font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase;
+       letter-spacing: .8px; margin: 0 0 10px; }
+  .links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 32px; }
+  @media (max-width: 760px) { .links { grid-template-columns: repeat(2, 1fr); } }
+  a { display: block; padding: 16px 18px; min-height: 76px; background: #fff; border: 1px solid var(--line);
+      border-radius: 12px; color: var(--ink); text-decoration: none; }
+  a:hover, a:active { border-color: var(--green); }
+  a b { display: block; font-size: 19px; font-weight: 600; }
+  a span { display: block; font-size: 14px; color: var(--muted); margin-top: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="logo.png" alt="">OKULIX</div>
+  <div class="when" id="when"></div>
+</header>
+<main>
+  <h1 id="hello">İyi dersler</h1>
+  <form action="https://www.google.com/search" method="get">
+    <input name="q" placeholder="Google'da ara" autocomplete="off" aria-label="Google'da ara">
+  </form>
+
+  <h2>Okul</h2>
+  <div class="links">
+    <a href="https://www.eba.gov.tr/"><b>EBA</b><span>eba.gov.tr</span></a>
+    <a href="https://e-okul.meb.gov.tr/"><b>e-Okul</b><span>e-okul.meb.gov.tr</span></a>
+    <a href="https://www.meb.gov.tr/"><b>MEB</b><span>meb.gov.tr</span></a>
+    <a href="https://classroom.google.com/"><b>Classroom</b><span>classroom.google.com</span></a>
+  </div>
+
+  <h2>Genel</h2>
+  <div class="links">
+    <a href="https://www.youtube.com/"><b>YouTube</b><span>youtube.com</span></a>
+    <a href="https://drive.google.com/"><b>Google Drive</b><span>drive.google.com</span></a>
+    <a href="https://www.google.com/"><b>Google</b><span>google.com</span></a>
+    <a href="https://tr.wikipedia.org/"><b>Vikipedi</b><span>tr.wikipedia.org</span></a>
+  </div>
+</main>
+<script>
+  const days = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"],
+        months = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  function tick() {
+    const d = new Date(), h = d.getHours();
+    document.getElementById("when").textContent =
+      `${d.getDate()} ${months[d.getMonth()]} ${days[d.getDay()]} · ${String(h).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+    document.getElementById("hello").textContent =
+      (h >= 22 || h < 5) ? "İyi geceler" : h < 12 ? "Günaydın" : h < 18 ? "İyi dersler" : "İyi akşamlar";   // alfa 11: same hours as the menu
+  }
+  tick(); setInterval(tick, 10000);
+  if (!matchMedia("(any-pointer: coarse)").matches) document.querySelector("input").focus();   // alfa 11: no keyboard pop-up on touch boards
+</script>
+</body>
+</html>

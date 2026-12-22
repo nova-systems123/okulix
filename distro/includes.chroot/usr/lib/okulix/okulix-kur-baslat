@@ -1,0 +1,8 @@
+#!/bin/sh
+# OKULIX 0.8 Artisan: open the installer by itself, live session only (never on an installed board).
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[ -d /run/live/medium ] || exit 0
+sleep 3
+exec /usr/lib/okulix/okulix-kur

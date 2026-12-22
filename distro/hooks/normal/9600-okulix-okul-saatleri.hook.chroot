@@ -1,0 +1,19 @@
+#!/bin/sh
+# OKULIX: school hours — permissions and the morning wake-up service
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+set -e
+chmod 0755 /usr/lib/okulix/okul-saatleri-yaz /usr/lib/okulix/sabah-acilis /usr/lib/okulix/okul-saatleri.py \
+           /usr/lib/okulix/zil.py /usr/lib/okulix/telefondan-gonder.py /usr/lib/okulix/ekran_cizim.py
+chmod 0644 /usr/lib/okulix/okulsaat.py /etc/okulix/okul-saatleri.conf
+chmod 0755 /usr/lib/okulix/vikipedi.py
+chmod 0755 /usr/lib/okulix/kilit-sunucu.py /usr/lib/okulix/kilit-pam
+chmod 0600 /etc/okulix/kilit.conf
+systemctl enable okulix-kilit.service
+chmod 0755 /usr/lib/okulix/baslat.py /usr/bin/okulix-baslat
+chmod 0755 /usr/lib/okulix/tahta.py /usr/bin/okulix-tahta /usr/lib/okulix/efi-yedek
+update-mime-database /usr/share/mime >/dev/null 2>&1 || echo "W: OKULIX tahta: mime update failed"
+install -d -m 1777 /var/lib/okulix/vikipedi
+systemctl enable okulix-sabah-acilis.service
+echo "OKULIX school hours installed: $(systemctl is-enabled okulix-sabah-acilis.service)"

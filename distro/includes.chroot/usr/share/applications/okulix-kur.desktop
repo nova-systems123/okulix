@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=OKULIX'i Bilgisayara Kur
+Comment=OKULIX'i bu bilgisayara kurar
+Exec=/usr/lib/okulix/okulix-kur
+Icon=/usr/share/okulix/logo-green.png
+Terminal=false
+Categories=System;

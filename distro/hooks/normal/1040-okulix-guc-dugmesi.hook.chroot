@@ -1,0 +1,8 @@
+#!/bin/sh
+# alfa 11: the power button's 30-second countdown (see /usr/lib/okulix/guc-dugmesi-yama). Fail the build if it did not apply.
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+set -e
+/usr/lib/okulix/guc-dugmesi-yama
+grep -q '// OKULIX:' /usr/share/plasma/look-and-feel/org.kde.breeze.desktop/contents/logout/Logout.qml

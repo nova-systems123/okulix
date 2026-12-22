@@ -1,0 +1,19 @@
+#!/bin/sh
+# OKULIX 1.0 alfa 10: 9200 renames menu entries into /usr/local/share/applications, then 9900 purges some of
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+set -e
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games
+for f in /usr/local/share/applications/*.desktop; do
+  [ -f "$f" ] || continue
+  grep -q '^Hidden=true' "$f" && continue
+  prog=$(sed -n 's/^TryExec=//p' "$f" | head -1)
+  [ -n "$prog" ] || prog=$(sed -n 's/^Exec=//p' "$f" | head -1 | awk '{print $1}')
+  [ -n "$prog" ] || continue
+  if ! command -v "$prog" >/dev/null 2>&1 && [ ! -x "$prog" ]; then
+    echo "OKULIX: removing broken menu entry $f ($prog)"
+    rm -f "$f"
+  fi
+done
+update-desktop-database -q /usr/local/share/applications 2>/dev/null || true

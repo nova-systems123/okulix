@@ -1,0 +1,12 @@
+#!/bin/sh
+# OKULIX: put the terminal lock in front of Konsole (survives Konsole updates via dpkg-divert)
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+set -e
+chmod 0755 /usr/lib/okulix/terminal-kilidi-yaz /usr/lib/okulix/konsole-kilit.sh /usr/lib/okulix/terminal-kilidi.py
+if [ -x /usr/bin/konsole ] && ! dpkg-divert --list /usr/bin/konsole | grep -q konsole.real; then
+    dpkg-divert --local --rename --add --divert /usr/bin/konsole.real /usr/bin/konsole
+fi
+install -m 0755 /usr/lib/okulix/konsole-kilit.sh /usr/bin/konsole
+echo "OKULIX terminal lock installed: $(dpkg-divert --list /usr/bin/konsole)"

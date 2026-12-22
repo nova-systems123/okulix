@@ -1,0 +1,5 @@
+# OKULIX: no KDE Wallet pop-ups ("KDE Cüzdan Hizmeti") for teachers. Browsers and apps store
+# their data without the wallet; Wi-Fi passwords are kept by NetworkManager.
+[Wallet]
+Enabled=false
+First Use=false

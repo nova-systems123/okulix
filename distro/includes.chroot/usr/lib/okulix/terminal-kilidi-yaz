@@ -1,0 +1,14 @@
+#!/bin/sh
+# OKULIX Terminal Kilidi helper — run as root through pkexec only.
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+set -eu
+F=/etc/okulix/terminal-kilidi
+[ "$(id -u)" = 0 ] || { echo "root gerekli" >&2; exit 1; }
+mkdir -p /etc/okulix
+if [ "${1:-}" = "--sil" ]; then rm -f "$F"; exit 0; fi
+IFS= read -r line || true
+printf '%s' "$line" | grep -Eq '^scrypt\$[0-9a-f]{32}\$[0-9a-f]{64}$' || { echo "geçersiz" >&2; exit 2; }
+umask 022
+printf '%s\n' "$line" > "$F.tmp" && mv "$F.tmp" "$F"

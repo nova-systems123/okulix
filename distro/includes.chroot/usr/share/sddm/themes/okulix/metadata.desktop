@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=OKULIX
+Description=OKULIX Kilit giriş ekranı
+Author=OKULIX
+License=GPL-2.0-or-later
+Type=sddm-theme
+Version=0.5
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=okulix
+Theme-API=2.0
+QtVersion=6

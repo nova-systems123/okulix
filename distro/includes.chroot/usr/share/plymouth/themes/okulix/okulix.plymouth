@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=OKULIX
+Description=OKULIX boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/okulix
+ScriptFile=/usr/share/plymouth/themes/okulix/okulix.script

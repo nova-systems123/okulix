@@ -1,0 +1,4 @@
+# OKULIX 1.0.1: teachers may use sudo, but sudo asks for the board's ADMIN password (the one chosen in
+# OKULIX Kur; the installer gives root the same password). Students at an open board cannot become root.
+Defaults:%okulix-ogretmen rootpw
+%okulix-ogretmen ALL=(ALL:ALL) ALL

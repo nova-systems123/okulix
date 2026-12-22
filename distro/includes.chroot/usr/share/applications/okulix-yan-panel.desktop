@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Yan paneli göster / gizle
+Comment=Sağdaki büyük paneli pencerelerin yanında açık tutar ya da gizler
+Exec=/usr/lib/okulix/yan-panel
+Icon=sidebar-show-right-symbolic
+NoDisplay=true
+Terminal=false

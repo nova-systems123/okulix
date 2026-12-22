@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=OKULIX Turu (ilk açılış)
+Exec=okulix-tur --ilk-acilis
+Icon=okulix-tur
+NoDisplay=true
+X-KDE-autostart-phase=2

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=OKULIX kurtarma bandı
+Exec=/usr/bin/python3 /usr/lib/okulix/kurtarma-bandi.py
+NoDisplay=true
+OnlyShowIn=KDE;

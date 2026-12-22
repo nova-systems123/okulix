@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Lesson Mode
+Name[tr]=Ders Modu
+GenericName=No sleep, no lock, no notifications
+GenericName[tr]=Ekran kararmaz, bildirim gelmez
+Comment=Tap to start the lesson (no sleep, no screen lock, no pop-ups, opens the board). Tap again to end.
+Comment[tr]=Derse başlamak için dokunun: ekran kararmaz, kilitlenmez, bildirim gelmez, Akıllı Tahta açılır. Bitirmek için tekrar dokunun.
+Exec=okulix-ders-modu
+Icon=okulix-ders-modu
+Terminal=false
+Categories=Qt;Education;
+Keywords=ders;ders başlat;sessiz;bildirim;sunum;lesson;presentation;
+Keywords[tr]=ders;mod;sunum;uyku;kilit;bildirim;

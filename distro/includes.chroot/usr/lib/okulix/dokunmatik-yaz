@@ -1,0 +1,35 @@
+#!/usr/bin/python3 -I
+# OKULIX touch calibration helper — root via pkexec only. dokunmatik-yaz ayarla a b c d e f store a libinput calibration matrix for all touchscreens dokunmatik-yaz sifirla remove it
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import os, sys
+RULE = "/etc/udev/rules.d/99-okulix-dokunmatik.rules"
+CONF = "/etc/okulix/dokunmatik.conf"
+if os.geteuid() != 0:
+    sys.exit("root gerekli")
+a = sys.argv[1:]
+if a[:1] == ["sifirla"]:
+    for p in (RULE, CONF):
+        try:
+            os.unlink(p)
+        except FileNotFoundError:
+            pass
+    sys.exit(0)
+if a[:1] != ["ayarla"] or len(a) != 7:
+    sys.exit(2)
+try:
+    v = [float(x) for x in a[1:]]
+except ValueError:
+    sys.exit(2)
+if not (0.4 < abs(v[0]) < 2.5 and 0.4 < abs(v[4]) < 2.5) or any(abs(x) > 3 for x in v):
+    sys.exit("geçersiz")
+m = " ".join(f"{x:.6f}" for x in v)
+os.makedirs("/etc/okulix", exist_ok=True)
+for path, text in ((CONF, m + "\n"),
+                   (RULE, "# OKULIX Dokunmatik Ayarı (silmek için: Dokunmatik Ayarı → Ayarı sıfırla)\n"
+                          f'ENV{{ID_INPUT_TOUCHSCREEN}}=="1", ENV{{LIBINPUT_CALIBRATION_MATRIX}}="{m}"\n')):
+    with open(path + ".tmp", "w", encoding="ascii") as f:
+        f.write(text)
+    os.chmod(path + ".tmp", 0o644)
+    os.replace(path + ".tmp", path)

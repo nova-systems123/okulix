@@ -1,0 +1,17 @@
+#!/bin/sh
+# OKULIX: put the "OKULIX'i Bilgisayara Kur" icon on the live desktop.
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+grep -qs "boot=live" /proc/cmdline || [ -d /run/live/medium ] || exit 0
+SRC=/usr/share/applications/okulix-kur.desktop
+[ -f "$SRC" ] || exit 0
+for i in $(seq 1 20); do                    # wait for xdg-user-dirs to create the (Turkish) desktop folder
+    D=$(xdg-user-dir DESKTOP 2>/dev/null)
+    [ -n "$D" ] && [ "$D" != "$HOME" ] && [ -d "$D" ] && break
+    sleep 1
+done
+[ -n "$D" ] && [ "$D" != "$HOME" ] || D="$HOME/Masaüstü"
+mkdir -p "$D"
+cp "$SRC" "$D/okulix-kur.desktop"
+chmod +x "$D/okulix-kur.desktop"

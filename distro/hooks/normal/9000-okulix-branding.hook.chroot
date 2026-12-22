@@ -1,0 +1,29 @@
+#!/bin/sh
+# OKULIX branding + features, run inside the chroot during lb build.
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+w(){ echo "W: OKULIX: $*"; }
+
+if [ ! -e /usr/lib/os-release.debian ]; then
+  dpkg-divert --quiet --local --no-rename --add --divert /usr/lib/os-release.debian /usr/lib/os-release || w divert os-release failed
+fi
+cp /usr/share/okulix/os-release /usr/lib/os-release || w os-release copy failed
+ln -sf ../usr/lib/os-release /etc/os-release || w os-release link failed
+
+if [ -e /usr/share/sddm/faces/.face.icon ] && [ ! -e /usr/share/sddm/faces/.face.icon.debian ]; then
+  dpkg-divert --quiet --local --rename --add --divert /usr/share/sddm/faces/.face.icon.debian /usr/share/sddm/faces/.face.icon || w divert face failed
+fi
+cp /usr/share/okulix/face.png /usr/share/sddm/faces/.face.icon || w face icon failed
+
+if command -v plymouth-set-default-theme >/dev/null; then
+  plymouth-set-default-theme okulix || w plymouth theme failed
+fi
+
+if command -v flatpak >/dev/null; then
+  flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo \
+    || echo "W: OKULIX: could not add Flathub (no network?)"
+fi
+
+gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || true
+exit 0

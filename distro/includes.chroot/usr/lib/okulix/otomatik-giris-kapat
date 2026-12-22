@@ -1,0 +1,11 @@
+#!/bin/sh
+# OKULIX (Calamares, after "displaymanager"): the board must always start at the OKULIX login screen,
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+for f in /etc/sddm.conf /etc/sddm.conf.d/*.conf; do
+    [ -f "$f" ] || continue
+    case "$f" in */zz-okulix-gecis.conf) continue ;; esac
+    sed -i '/^\[Autologin\]/,/^\[/{/^User=/d;/^Session=/d}' "$f"
+done
+exit 0

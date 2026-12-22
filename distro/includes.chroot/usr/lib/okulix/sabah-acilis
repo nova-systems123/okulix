@@ -1,0 +1,86 @@
+#!/usr/bin/python3 -I
+# OKULIX morning wake-up (run as root by okulix-sabah-acilis.service).
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import datetime as dt
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, "/usr/lib/okulix")
+import okulsaat  # noqa: E402
+
+ALARM = "/sys/class/rtc/rtc0/wakealarm"
+MARK = "/var/lib/okulix/ara-uyanma"
+
+
+def write_alarm(value):
+    with open(ALARM, "w") as f:
+        f.write(value)
+
+
+def set_in(seconds):
+    write_alarm("0")
+    write_alarm(f"+{int(seconds)}")
+
+
+def clear_mark():
+    try:
+        os.remove(MARK)
+    except OSError:
+        pass
+
+
+def kur():
+    cfg = okulsaat.load()
+    now = dt.datetime.now()
+    target = okulsaat.next_wake(cfg, now)
+    clear_mark()
+    try:
+        write_alarm("0")
+    except OSError as e:
+        print(f"OKULIX: bu donanımda açılma alarmı yok ({e})")
+        return
+    if not target:
+        print("OKULIX: sabah açılma kapalı")
+        return
+    try:
+        set_in((target - now).total_seconds())
+        print(f"OKULIX: tahta {target:%d.%m.%Y %H:%M} için açılmaya ayarlandı")
+        return
+    except OSError:
+        pass
+    t = cfg["acilis_saat"]
+    step = dt.datetime.combine(now.date(), t)
+    while step <= now + dt.timedelta(minutes=10):
+        step += dt.timedelta(days=1)
+    try:
+        set_in((step - now).total_seconds())
+        os.makedirs(os.path.dirname(MARK), exist_ok=True)
+        with open(MARK, "w") as f:
+            f.write(str(int(step.timestamp())))
+        print(f"OKULIX: ara uyanma {step:%d.%m %H:%M} (hedef {target:%d.%m %H:%M})")
+    except OSError as e:
+        print(f"OKULIX: açılma alarmı kurulamadı ({e})")
+
+
+def kontrol():
+    try:
+        planned = int(open(MARK).read().strip())
+    except (OSError, ValueError):
+        return
+    clear_mark()
+    now = dt.datetime.now()
+    near = abs(now.timestamp() - planned) < 15 * 60
+    cfg = okulsaat.load()
+    if near and now.isoweekday() not in cfg["acilis_gunler"]:
+        print("OKULIX: okul günü değil — ara uyanma, tahta yeniden kapanıyor")
+        subprocess.run(["systemctl", "poweroff", "--no-block"])
+
+
+if __name__ == "__main__":
+    try:
+        kontrol() if "--kontrol" in sys.argv else kur()
+    except Exception as e:
+        print(f"OKULIX sabah-acilis: {e}")

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Güncellemeler
+Comment=Tahtayı güncelle (siz ne zaman isterseniz)
+Exec=/usr/lib/okulix/guncellemeler.py
+Icon=system-software-update
+Categories=System;Settings;
+Keywords=güncelleme;update;yükselt;sürüm;

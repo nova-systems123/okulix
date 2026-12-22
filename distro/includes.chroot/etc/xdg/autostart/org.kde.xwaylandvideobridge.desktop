@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=org.kde.xwaylandvideobridge
+# OKULIX 1.0 Plasma diyeti: tahtada gereksiz, bellek kazanmak için kapalı
+Hidden=true

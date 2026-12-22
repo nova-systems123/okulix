@@ -1,0 +1,75 @@
+#!/usr/bin/python3 -I
+# OKULIX: apply the board-wide look (panel light/dark + colour) to this user's Plasma session.
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import json
+import os
+import subprocess
+import time
+
+CONF = "/etc/okulix/gorunum.conf"
+PANEL = {"koyu": "breeze-dark", "acik": "default"}
+RENK = {"yesil": ("OKULIX", "#0f7a55"), "mavi": ("OKULIXMavi", "#1f67ab"), "mor": ("OKULIXMor", "#6a4ca6"),
+        "turuncu": ("OKULIXTuruncu", "#b85a14"), "visne": ("OKULIXVisne", "#b03052")}
+
+try:
+    with open(CONF, encoding="utf-8") as f:
+        d = json.load(f)
+except (OSError, ValueError):
+    raise SystemExit(0)
+panel = d.get("panel") if d.get("panel") in PANEL else "koyu"
+renk = d.get("renk") if d.get("renk") in RENK else "yesil"
+want = f"{panel},{renk}\n"
+
+stamp = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "okulix", "gorunum-uygulandi")
+try:
+    with open(stamp, encoding="utf-8") as f:
+        if f.read() == want:
+            raise SystemExit(0)
+except OSError:
+    pass
+
+BASLAT = "/usr/share/applications/okulix-baslat.desktop"
+YESIL_BASLAT = os.path.expanduser("~/.local/share/okulix/okulix-baslat-yesil.desktop")
+
+
+def start_button(green):
+    url = BASLAT
+    if green:
+        try:
+            with open(BASLAT, encoding="utf-8") as f:
+                txt = f.read().replace("Icon=/usr/share/okulix/logo.png", "Icon=/usr/share/okulix/logo-green.png")
+            os.makedirs(os.path.dirname(YESIL_BASLAT), exist_ok=True)
+            with open(YESIL_BASLAT, "w", encoding="utf-8") as f:
+                f.write(txt)
+            url = YESIL_BASLAT
+        except OSError:
+            return False
+    js = ('for (const p of panels()) for (const w of p.widgets("org.kde.plasma.icon")) {'
+          ' w.currentConfigGroup = ["General"];'
+          ' if (String(w.readConfig("url", "")).indexOf("okulix-baslat") >= 0) w.writeConfig("url", "file://%s"); }' % url)
+    for _ in range(30):
+        try:
+            r = subprocess.run(["qdbus6", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell.evaluateScript", js],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+            if r.returncode == 0:
+                return True
+        except (OSError, subprocess.SubprocessError):
+            pass
+        time.sleep(1)
+    return False
+
+
+scheme, accent = RENK[renk]
+ok = True
+for cmd in (["plasma-apply-desktoptheme", PANEL[panel]], ["plasma-apply-colorscheme", "--accent-color", accent, scheme]):
+    try:
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        ok = False
+ok = start_button(panel == "acik") and ok
+if ok:
+    os.makedirs(os.path.dirname(stamp), exist_ok=True)
+    with open(stamp, "w", encoding="utf-8") as f:
+        f.write(want)

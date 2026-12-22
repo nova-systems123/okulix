@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=OKULIX Turu
+Name[tr]=OKULIX Turu
+GenericName=OKULIX'i tanıyın
+Comment=OKULIX'i birkaç dakikada tanıyın
+Comment[tr]=OKULIX'i birkaç dakikada tanıyın
+Keywords=tur;tanıtım;hoş geldiniz;yardım;başlangıç;
+Exec=okulix-tur
+Icon=okulix-tur
+Categories=Education;Qt;
+StartupNotify=true

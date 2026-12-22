@@ -1,0 +1,21 @@
+#!/bin/sh
+# OKULIX: Chromium first-run defaults — no Debian bookmarks/homepage, no first-run UI.
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+F=/etc/chromium/master_preferences
+[ -f "$F" ] || { echo "W: OKULIX chromium: $F missing"; exit 0; }
+python3 -I - "$F" <<'PY' || echo "W: OKULIX chromium: edit failed"
+import json, sys
+p = sys.argv[1]; d = json.load(open(p))
+dist = d.setdefault("distribution", {})
+dist["import_bookmarks_from_file"] = "/usr/share/okulix/chromium-bookmarks.html"
+dist["import_bookmarks"] = False
+dist["skip_first_run_ui"] = True
+dist["suppress_first_run_default_browser_prompt"] = True
+d["homepage"] = "file:///usr/share/okulix/baslangic/index.html"
+d["homepage_is_newtabpage"] = False
+json.dump(d, open(p, "w"), indent=2)
+print("I: OKULIX chromium: master_preferences updated")
+PY
+exit 0

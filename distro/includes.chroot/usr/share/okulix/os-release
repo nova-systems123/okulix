@@ -1,0 +1,14 @@
+PRETTY_NAME="OKULIX 1.0 “Clair de lune”"
+NAME="OKULIX"
+VERSION_ID="13"
+VERSION="1.0 “Clair de lune” (Debian 13 trixie)"
+VERSION_CODENAME=trixie
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+LOGO=okulix
+VARIANT="Akilli Tahta"
+VARIANT_ID=smartboard
+OKULIX_VERSION="1.0"
+OKULIX_CODENAME="Clair de lune"

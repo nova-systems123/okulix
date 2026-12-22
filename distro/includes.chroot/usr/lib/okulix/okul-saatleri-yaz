@@ -1,0 +1,29 @@
+#!/usr/bin/python3 -I
+# OKULIX Okul Saatleri helper — run as root via pkexec only. stdin: okul-saatleri.conf text, a line "@@@KAPANMA@@@", then otomatik-kapanma.conf text. Both parts are validated before anything is written;
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import configparser, os, sys
+if os.geteuid() != 0:
+    sys.exit("root gerekli")
+data = sys.stdin.read(200_000)
+if "\n@@@KAPANMA@@@\n" not in data:
+    sys.exit("geçersiz")
+saat, kap = data.split("\n@@@KAPANMA@@@\n", 1)
+def check(text, sections):
+    c = configparser.ConfigParser()
+    c.read_string(text)
+    for s in sections:
+        if not c.has_section(s):
+            raise ValueError(s)
+try:
+    check(saat, ("dersler", "zil", "acilis"))
+    check(kap, ("kapanma",))
+except (configparser.Error, ValueError) as e:
+    sys.exit(f"geçersiz: {e}")
+os.makedirs("/etc/okulix", exist_ok=True)
+for path, text in (("/etc/okulix/okul-saatleri.conf", saat), ("/etc/okulix/otomatik-kapanma.conf", kap)):
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        f.write(text if text.endswith("\n") else text + "\n")
+    os.chmod(path + ".tmp", 0o644)
+    os.replace(path + ".tmp", path)
