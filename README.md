@@ -48,7 +48,7 @@ OKULIX, okullardaki akıllı tahtalar için hazırlanmış, Debian tabanlı ücr
 
 ## Support OKULIX
 
-OKULIX is free and always will be. If it helps your school, you can support its development through [GitHub Sponsors](https://github.com/sponsors/nova-systems123). 💖
+OKULIX is free and open source and always will be. If it helps your school, you can support its development through [GitHub Sponsors](https://github.com/sponsors/nova-systems123). 💖
 
 *OKULIX ücretsizdir ve hep öyle kalacak. Okulunuza faydalı olduysa geliştirilmesine GitHub Sponsors üzerinden destek olabilirsiniz.*
 
