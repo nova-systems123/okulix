@@ -46,6 +46,12 @@ See [`android/README.md`](android/README.md).
 
 OKULIX, okullardaki akıllı tahtalar için hazırlanmış, Debian tabanlı ücretsiz bir işletim sistemidir. Öğretmenler tahtayı telefonla QR okutarak ya da PIN ile açar; Akıllı Tahta ile ekranın üstüne yazabilir, tek tuşla beyaz tahtaya geçebilir; Telefondan Gönder ile telefondaki dosyaları tahtaya aktarabilir. Her şey okulun kendi ağında çalışır, öğretmen bilgileri dışarı çıkmaz.
 
+## Support OKULIX
+
+OKULIX is free and always will be. If it helps your school, you can support its development through [GitHub Sponsors](https://github.com/sponsors/nova-systems123). 💖
+
+*OKULIX ücretsizdir ve hep öyle kalacak. Okulunuza faydalı olduysa geliştirilmesine GitHub Sponsors üzerinden destek olabilirsiniz.*
+
 ## Use of AI
 AI was used to detect security flaws and get suggestions on the code,but the code was personally written by me.
 
