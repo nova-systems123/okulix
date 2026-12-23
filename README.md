@@ -52,11 +52,6 @@ OKULIX is free and open source and always will be. If it helps your school, you 
 
 *OKULIX ücretsizdir ve hep öyle kalacak. Okulunuza faydalı olduysa geliştirilmesine GitHub Sponsors üzerinden destek olabilirsiniz.*
 
-## Use of AI
-AI was used to detect security flaws and get suggestions on the code,but the code was personally written by me.
-
-*Güvenlik açıklarını tespit etmek ve kodla ilgili öneriler almak için yapay zeka kullanıldı, ancak kod benim tarafından yazdıldı.*
-
 ## License
 
 OKULIX is free software, released under the **GNU General Public License v3.0 or later**. See [LICENSE](LICENSE).
