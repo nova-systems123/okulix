@@ -1,9 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Ekrana Çiz
+Name=Draw on Screen
 Name[tr]=Ekrana Çiz
-GenericName=Akıllı Tahta · ekran modu
-Comment=Açık olan sayfanın, PDF'in ya da videonun üstüne kalemle çizin
+GenericName=Smart Board · screen mode
+GenericName[tr]=Akıllı Tahta · ekran modu
+Comment=Draw with the pen on top of the open page, PDF or video
 Comment[tr]=Açık olan sayfanın, PDF'in ya da videonun üstüne kalemle çizin
 Keywords=çiz;kalem;işaretle;ekran;not;fosforlu;
 Exec=okulix-ekrana-ciz

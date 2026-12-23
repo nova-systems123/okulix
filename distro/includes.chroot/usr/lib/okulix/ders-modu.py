@@ -3,6 +3,8 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
 import shutil
 import subprocess
 import sys
@@ -31,7 +33,7 @@ def already_running(send_stop=True):
 
 def notify(title, body):
     if shutil.which("notify-send"):
-        subprocess.Popen(["notify-send", "-a", "Ders Modu", "-i", "okulix-ders-modu", title, body])
+        subprocess.Popen(["notify-send", "-a", _t("Ders Modu"), "-i", "okulix-ders-modu", title, body])
 
 
 class LessonMode:
@@ -42,8 +44,8 @@ class LessonMode:
         self.server.listen(KEY)
         self.server.newConnection.connect(self.on_message)
 
-        notify("Ders Modu açık", "Ekran kararmaz, kilitlenmez; bildirimler gizlenir. "
-               "Bitirmek için Ders Modu'na tekrar dokunun.")
+        notify(_t("Ders Modu açık"), _t("Ekran kararmaz, kilitlenmez; bildirimler gizlenir. "
+               "Bitirmek için Ders Modu'na tekrar dokunun."))
         cmd = ["sleep", "infinity"]
         if shutil.which("kde-inhibit"):
             cmd = ["kde-inhibit", "--power", "--screenSaver"] + cmd
@@ -53,10 +55,10 @@ class LessonMode:
 
         if shutil.which("okulix-tahta") and subprocess.run(["pgrep", "-f", "/usr/lib/okulix/tahta.py"],
                                                           capture_output=True).returncode != 0:
-            box = QMessageBox(QMessageBox.Icon.Question, "Ders Modu", "Akıllı Tahta açılsın mı?")
-            box.setInformativeText("Derse tahtada yazarak başlamak isterseniz açabilirim.")
-            evet = box.addButton("Evet, aç", QMessageBox.ButtonRole.YesRole)
-            box.addButton("Hayır", QMessageBox.ButtonRole.NoRole)
+            box = QMessageBox(QMessageBox.Icon.Question, _t("Ders Modu"), _t("Akıllı Tahta açılsın mı?"))
+            box.setInformativeText(_t("Derse tahtada yazarak başlamak isterseniz açabilirim."))
+            evet = box.addButton(_t("Evet, aç"), QMessageBox.ButtonRole.YesRole)
+            box.addButton(_t("Hayır"), QMessageBox.ButtonRole.NoRole)
             box.setDefaultButton(evet)
             box.setStyleSheet("* { font-size: 18px; } QPushButton { padding: 10px 22px; }")
             box.exec()
@@ -64,9 +66,9 @@ class LessonMode:
                 subprocess.Popen(["okulix-tahta"], start_new_session=True)
 
         self.tray = QSystemTrayIcon(QIcon.fromTheme("okulix-ders-modu"))
-        self.tray.setToolTip("Ders Modu açık")
+        self.tray.setToolTip(_t("Ders Modu açık"))
         menu = QMenu()
-        stop = QAction("Ders Modunu Bitir", menu)
+        stop = QAction(_t("Ders Modunu Bitir"), menu)
         stop.triggered.connect(self.stop)
         menu.addAction(stop)
         self.tray.setContextMenu(menu)
@@ -101,13 +103,13 @@ class LessonMode:
         self.tray.hide()
         self.server.close()
         if not silent:
-            notify("Ders Modu kapandı", "Ekran koruyucu, uyku ve bildirimler normale döndü.")
+            notify(_t("Ders Modu kapandı"), _t("Ekran koruyucu, uyku ve bildirimler normale döndü."))
         self.app.quit()
 
 
 def main():
     app = QApplication(sys.argv); okulixtema.uygula(app)
-    app.setApplicationName("Ders Modu")
+    app.setApplicationName(_t("Ders Modu"))
     app.setDesktopFileName("okulix-ders-modu")
     app.setQuitOnLastWindowClosed(False)
     if "--kapat" in sys.argv:

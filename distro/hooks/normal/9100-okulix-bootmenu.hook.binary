@@ -14,4 +14,18 @@ for f in boot/grub/grub.cfg boot/grub/config.cfg isolinux/live.cfg isolinux/menu
     -e "s/menu title Boot menu/menu title /g" -e "s/\^Utilities/^Araclar/g" -e "s/menu title Utilities/menu title Araclar/g" -e "s/\^Back\.\./^Geri/g" \
     "$f"
 done
+f=boot/grub/grub.cfg
+if [ -f "$f" ] && ! grep -q 'OKULIX - English' "$f"; then
+  awk 'BEGIN{n=0} {print} /^menuentry "OKULIX - Dene \/ Kur"/{n=1; buf=""; next_is=1}
+       n==1 {buf=buf $0 "\n"} n==1 && /^}/ {n=2; e=buf; sub(/^[^\n]*\n/,"",e);
+         gsub(/locales=tr_TR.UTF-8/,"locales=en_US.UTF-8",e); gsub(/keyboard-layouts=tr/,"keyboard-layouts=us",e);
+         printf "menuentry \"OKULIX - English (Try / Install)\" {\n%s", e}' "$f" > "$f.new" && mv "$f.new" "$f"
+fi
+f=isolinux/live.cfg
+if [ -f "$f" ] && ! grep -q 'OKULIX - English' "$f"; then
+  awk '{print} /^label live-amd64$/{l=1} l && /append /{l=0; a=$0; gsub(/locales=tr_TR.UTF-8/,"locales=en_US.UTF-8",a);
+       gsub(/keyboard-layouts=tr/,"keyboard-layouts=us",a);
+       print ""; print "label live-amd64-en"; print "\tmenu label OKULIX - English (Try / Install)";
+       print "\tlinux /live/vmlinuz"; print "\tinitrd /live/initrd.img"; print a}' "$f" > "$f.new" && mv "$f.new" "$f"
+fi
 exit 0

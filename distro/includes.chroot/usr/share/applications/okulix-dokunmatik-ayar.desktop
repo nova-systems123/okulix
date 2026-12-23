@@ -1,9 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Dokunmatik Ayarı
+Name=Touch Calibration
 Name[tr]=Dokunmatik Ayarı
-GenericName=Dokunmatik kalibrasyonu
-Comment=Dokunduğunuz yer ile ekrandaki yer farklıysa düzeltin
+GenericName=Touch calibration
+GenericName[tr]=Dokunmatik kalibrasyonu
+Comment=Fix it if the place you touch and the place on screen don't match
 Comment[tr]=Dokunduğunuz yer ile ekrandaki yer farklıysa düzeltin
 Keywords=dokunmatik;kalibrasyon;ayar;tahta;kalem;touch;calibration;
 Exec=/usr/bin/python3 /usr/lib/okulix/dokunmatik-ayar.py

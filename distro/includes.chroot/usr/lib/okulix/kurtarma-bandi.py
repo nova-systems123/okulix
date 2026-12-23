@@ -3,6 +3,8 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
 import os, sys
 import okulixtema
 from PyQt6.QtCore import Qt, QTimer
@@ -12,8 +14,8 @@ FLAG = "/run/okulix-kilit/kurtarma"
 app = QApplication(sys.argv); okulixtema.uygula(app)
 app.setDesktopFileName("okulix-kurtarma")
 app.setQuitOnLastWindowClosed(False)
-bar = QLabel("⚠  KURTARMA MODU — tam yetkili yönetici oturumu. USB belleği çıkarınca ya da yeniden başlatınca biter.")
-bar.setWindowTitle("OKULIX Kurtarma Modu")
+bar = QLabel(_t("⚠  KURTARMA MODU — tam yetkili yönetici oturumu. USB belleği çıkarınca ya da yeniden başlatınca biter."))
+bar.setWindowTitle(_t("OKULIX Kurtarma Modu"))
 bar.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.Tool
                    | Qt.WindowType.WindowDoesNotAcceptFocus)
 bar.setAlignment(Qt.AlignmentFlag.AlignCenter)

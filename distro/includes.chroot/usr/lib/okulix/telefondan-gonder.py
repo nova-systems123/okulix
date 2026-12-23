@@ -3,6 +3,8 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
 import html
 import os
 import re
@@ -112,7 +114,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._ok_path():
             self.send_error(404)
             return
-        body = PAGE.encode()
+        body = _t(PAGE).encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
@@ -184,42 +186,42 @@ class QrView(QWidget):
 class Window(QWidget):
     def __init__(self, url):
         super().__init__()
-        self.setWindowTitle("Telefondan Gönder")
+        self.setWindowTitle(_t("Telefondan Gönder"))
         self.setWindowIcon(QIcon.fromTheme("okulix-telefondan-gonder"))
         root = QHBoxLayout(self)
         root.setContentsMargins(30, 30, 30, 30)
         root.setSpacing(30)
         left = QVBoxLayout()
-        title = QLabel("Telefondan Gönder")
+        title = QLabel(_t("Telefondan Gönder"))
         title.setObjectName("title")
         left.addWidget(title)
         if url:
             steps = QLabel(
-                "<ol style='margin-left:-14px'>"
+                _t("<ol style='margin-left:-14px'>"
                 "<li style='margin-bottom:10px'>Telefonunuz <b>okulun Wi-Fi ağına</b> bağlı olsun.</li>"
                 "<li style='margin-bottom:10px'>Telefonun kamerasıyla sağdaki <b>kodu okutun</b>.</li>"
-                "<li style='margin-bottom:10px'>Açılan sayfada <b>Dosya seç</b>'e dokunun.</li></ol>")
+                "<li style='margin-bottom:10px'>Açılan sayfada <b>Dosya seç</b>'e dokunun.</li></ol>"))
         else:
-            steps = QLabel("<b>Bu tahta bir ağa bağlı değil.</b><br>Sağ alttaki ağ simgesinden "
-                           "okulun Wi-Fi ağına bağlanın, sonra bu pencereyi yeniden açın.")
+            steps = QLabel(_t("<b>Bu tahta bir ağa bağlı değil.</b><br>Sağ alttaki ağ simgesinden "
+                           "okulun Wi-Fi ağına bağlanın, sonra bu pencereyi yeniden açın."))
         steps.setWordWrap(True)
         steps.setTextFormat(Qt.TextFormat.RichText)
         left.addWidget(steps)
         if url:
-            addr = QLabel(f"Kod okumazsa tarayıcıya yazın:<br><b>{html.escape(url)}</b>")
+            addr = QLabel(_t('Kod okumazsa tarayıcıya yazın:<br><b>{0}</b>').format((html.escape(url))))
             addr.setObjectName("sub")
             addr.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
             addr.setWordWrap(True)
             left.addWidget(addr)
-        left.addWidget(QLabel("Gelen dosyalar"))
+        left.addWidget(QLabel(_t("Gelen dosyalar")))
         self.list = QListWidget()
         self.list.itemActivated.connect(lambda it: self.open(it.data(Qt.ItemDataRole.UserRole)))
         self.list.itemClicked.connect(lambda it: self.open(it.data(Qt.ItemDataRole.UserRole)))
         left.addWidget(self.list, 1)
-        folder = QPushButton("Klasörü aç")
+        folder = QPushButton(_t("Klasörü aç"))
         folder.clicked.connect(lambda: self.open(DEST))
         left.addWidget(folder)
-        note = QLabel("Pencere açıkken çalışır. Kapatınca tahta dosya almayı bırakır.")
+        note = QLabel(_t("Pencere açıkken çalışır. Kapatınca tahta dosya almayı bırakır."))
         note.setObjectName("sub")
         note.setWordWrap(True)
         left.addWidget(note)
@@ -235,8 +237,8 @@ class Window(QWidget):
         it = QListWidgetItem(QIcon.fromTheme("document-open"), os.path.basename(path))
         it.setData(Qt.ItemDataRole.UserRole, path)
         self.list.insertItem(0, it)
-        subprocess.Popen(["notify-send", "-a", "Telefondan Gönder", "-i", "okulix-telefondan-gonder",
-                          "Dosya geldi", os.path.basename(path)], start_new_session=True)
+        subprocess.Popen(["notify-send", "-a", _t("Telefondan Gönder"), "-i", "okulix-telefondan-gonder",
+                          _t("Dosya geldi"), os.path.basename(path)], start_new_session=True)
 
 
 def main():

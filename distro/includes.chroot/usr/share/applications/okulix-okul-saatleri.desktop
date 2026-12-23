@@ -1,9 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Okul Saatleri
+Name=School Hours
 Name[tr]=Okul Saatleri
-GenericName=Ders saatleri, açılma ve kapanma
-Comment=Ders saatlerini, akşam kapanma ve sabah açılma saatini ayarlayın
+GenericName=Lesson times, start-up and shutdown
+GenericName[tr]=Ders saatleri, açılma ve kapanma
+Comment=Set the lesson times, evening shutdown and morning start time
 Comment[tr]=Ders saatlerini, akşam kapanma ve sabah açılma saatini ayarlayın
 Keywords=ders;zil;saat;program;kapanma;açılma;teneffüs;
 Exec=okulix-okul-saatleri

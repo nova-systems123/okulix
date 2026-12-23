@@ -3,6 +3,8 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
 import json
 import subprocess
 import sys
@@ -30,7 +32,7 @@ try:
     if cmd == "kontrol":
         r = run(["apt-get", "update", "-q"], 600)
         if r.returncode != 0:
-            print(json.dumps({"hata": "Güncelleme sunucusuna ulaşılamadı. İnternet bağlantısını kontrol edin."}, ensure_ascii=False))
+            print(json.dumps({"hata": _t("Güncelleme sunucusuna ulaşılamadı. İnternet bağlantısını kontrol edin.")}, ensure_ascii=False))
             sys.exit(1)
         p = upgradable()
         print(json.dumps({"paketler": p, "okulix": sum(1 for x in p if x[0].startswith("okulix"))}, ensure_ascii=False))
@@ -41,5 +43,5 @@ try:
         print(json.dumps({"hata": "komut"}))
         sys.exit(2)
 except subprocess.TimeoutExpired:
-    print(json.dumps({"hata": "İşlem çok uzun sürdü; internet yavaş olabilir. Sonra tekrar deneyin."}, ensure_ascii=False))
+    print(json.dumps({"hata": _t("İşlem çok uzun sürdü; internet yavaş olabilir. Sonra tekrar deneyin.")}, ensure_ascii=False))
     sys.exit(1)

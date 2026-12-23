@@ -3,6 +3,8 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
 import grp
 import json
 import os
@@ -121,7 +123,7 @@ class Wizard(QWidget):
     def __init__(self):
         self.oto = os.path.exists("/etc/sddm.conf.d/90-okulix-ilk-kurulum.conf")
         super().__init__()
-        self.setWindowTitle("OKULIX Kurulum")
+        self.setWindowTitle(_t("OKULIX Kurulum"))
         self.setStyleSheet(f"""
             QWidget {{ background: #f4f7f5; font-family: 'Noto Sans'; }}
             QLineEdit {{ background: white; border: 2px solid #e1e9e4; border-radius: 16px; padding: 8px 14px;
@@ -165,28 +167,28 @@ class Wizard(QWidget):
         self.steps.setStyleSheet("color: #56675f;")
         row.addWidget(self.steps)
         row.addStretch(1)
-        self.back = QPushButton("‹ Geri")
+        self.back = QPushButton(_t("‹ Geri"))
         self.back.clicked.connect(lambda: self.go(self.stack.currentIndex() - 1))
-        self.next = QPushButton("Devam ›")
+        self.next = QPushButton(_t("Devam ›"))
         self.next.setObjectName("ana")
         self.next.clicked.connect(self.forward)
         row.addWidget(self.back)
         row.addWidget(self.next)
         mid.addLayout(row)
 
-        p = Page("OKULIX'e hoş geldiniz",
-                 "Bu tahtayı birkaç adımda hazırlayalım: okul bilgileri, isterseniz öğretmen hesapları "
+        p = Page(_t("OKULIX'e hoş geldiniz"),
+                 _t("Bu tahtayı birkaç adımda hazırlayalım: okul bilgileri, isterseniz öğretmen hesapları "
                  "ve İnternetsiz Vikipedi. Kurulumu ister BT sorumlusu ister bir öğretmen yapsın; "
-                 "kurulum bitmeden öğretmenler giriş yapamaz.")
+                 "kurulum bitmeden öğretmenler giriş yapamaz."))
         p.lay.addStretch(1)
         self.stack.addWidget(p)
 
-        p = Page("Okul", "Okul kodu, okuldaki bütün OKULIX tahtalarında aynı olmalı. Öğretmenler OKULIX Öğretmen "
-                         "uygulamasında hesap açarken bu kodu yazar. Okulunuzda kod yoksa yeni bir tane oluşturun.")
+        p = Page(_t("Okul"), _t("Okul kodu, okuldaki bütün OKULIX tahtalarında aynı olmalı. Öğretmenler OKULIX Öğretmen "
+                         "uygulamasında hesap açarken bu kodu yazar. Okulunuzda kod yoksa yeni bir tane oluşturun."))
         f = QFormLayout()
         f.setSpacing(12)
         self.okul, self.sinif, self.kod = QLineEdit(), QLineEdit(), QLineEdit()
-        self.okul.setPlaceholderText("ör. Atatürk Ortaokulu")
+        self.okul.setPlaceholderText(_t("ör. Atatürk Ortaokulu"))
         try:
             with open("/etc/okulix/okul-varsayilan.conf", encoding="utf-8") as vf:
                 for satir in vf:
@@ -194,32 +196,32 @@ class Wizard(QWidget):
                         self.okul.setText(satir.split("=", 1)[1].strip())
         except OSError:
             pass
-        self.sinif.setPlaceholderText("ör. 7-A")
+        self.sinif.setPlaceholderText(_t("ör. 7-A"))
         kr = QHBoxLayout()
         kr.addWidget(self.kod)
-        gen = QPushButton("Yeni kod oluştur")
+        gen = QPushButton(_t("Yeni kod oluştur"))
         gen.clicked.connect(lambda: self.kod.setText(new_code()))
         kr.addWidget(gen)
-        f.addRow("Okul adı:", self.okul)
-        f.addRow("Sınıf:", self.sinif)
-        f.addRow("Okul kodu:", kr)
+        f.addRow(_t("Okul adı:"), self.okul)
+        f.addRow(_t("Sınıf:"), self.sinif)
+        f.addRow(_t("Okul kodu:"), kr)
         p.lay.addLayout(f)
-        dosya_not = QLabel("Okuldaki başka bir OKULIX tahtasından <b>okul dosyası</b> (.okulix) getirdiyseniz, "
+        dosya_not = QLabel(_t("Okuldaki başka bir OKULIX tahtasından <b>okul dosyası</b> (.okulix) getirdiyseniz, "
                            "önce <b>sınıfı</b> yazın, sonra dosyayı seçin: okul bilgileri, ders saatleri, görünüm ve "
-                           "öğretmenler kendiliğinden dolar.")
+                           "öğretmenler kendiliğinden dolar."))
         dosya_not.setWordWrap(True)
         dosya_not.setStyleSheet("color: #5a6b63;")
         p.lay.addWidget(dosya_not)
-        dosya_b = QPushButton("📁  Okul dosyasıyla kur")
+        dosya_b = QPushButton(_t("📁  Okul dosyasıyla kur"))
         dosya_b.clicked.connect(self.okul_dosyasi)
         p.lay.addWidget(dosya_b, 0, Qt.AlignmentFlag.AlignLeft)
         p.lay.addStretch(1)
         self.stack.addWidget(p)
 
-        p = Page("Öğretmen hesapları",
-                 "Burada öğretmen hesabı açmak <b>zorunlu değil</b>. Öğretmenler OKULIX Öğretmen uygulamasıyla kilit "
+        p = Page(_t("Öğretmen hesapları"),
+                 _t("Burada öğretmen hesabı açmak <b>zorunlu değil</b>. Öğretmenler OKULIX Öğretmen uygulamasıyla kilit "
                  "ekranındaki QR kodu okutunca hesapları kendiliğinden açılır. Telefonu olmayan öğretmen için "
-                 "buradan PIN'li hesap açabilirsiniz.")
+                 "buradan PIN'li hesap açabilirsiniz."))
         self.count = QLabel("")
         self.count.setStyleSheet(f"font-weight: 800; color: {GREEN}; font-size: 17px;")
         p.lay.addWidget(self.count)
@@ -231,16 +233,16 @@ class Wizard(QWidget):
         f.setContentsMargins(0, 0, 0, 0)
         f.setSpacing(8)
         self.ad, self.hitap = QLineEdit(), QLineEdit()
-        self.ad.setPlaceholderText("ör. Mehmet Demir")
-        self.hitap.setPlaceholderText("ör. Mehmet Bey")
-        f.addRow("Ad soyad:", self.ad)
-        f.addRow("Nasıl hitap edilsin?", self.hitap)
-        pin_note = QLabel("Kullanıcı adı ve şifre yok: tahta her öğretmene <b>6 haneli bir PIN</b> verir. "
-                          "Öğretmen tahtayı bu PIN'le (ya da telefonuyla) açar; tahta kim olduğunu PIN'den anlar.")
+        self.ad.setPlaceholderText(_t("ör. Mehmet Demir"))
+        self.hitap.setPlaceholderText(_t("ör. Mehmet Bey"))
+        f.addRow(_t("Ad soyad:"), self.ad)
+        f.addRow(_t("Nasıl hitap edilsin?"), self.hitap)
+        pin_note = QLabel(_t("Kullanıcı adı ve şifre yok: tahta her öğretmene <b>6 haneli bir PIN</b> verir. "
+                          "Öğretmen tahtayı bu PIN'le (ya da telefonuyla) açar; tahta kim olduğunu PIN'den anlar."))
         pin_note.setWordWrap(True)
         pin_note.setStyleSheet("color: #5a6b63;")
         f.addRow(pin_note)
-        self.add_btn = QPushButton("+ Öğretmeni ekle")
+        self.add_btn = QPushButton(_t("+ Öğretmeni ekle"))
         self.add_btn.setObjectName("ana")
         self.add_btn.clicked.connect(self.add_teacher)
         self.hitap.returnPressed.connect(self.add_teacher)
@@ -259,7 +261,7 @@ class Wizard(QWidget):
                                "letter-spacing: 6px;")
         self.pin.setAlignment(Qt.AlignmentFlag.AlignCenter)
         ml.addWidget(self.pin)
-        self.master_lbl = QLabel("Ana şifre (PIN'ini unutursa yenisini bununla alır):")
+        self.master_lbl = QLabel(_t("Ana şifre (PIN'ini unutursa yenisini bununla alır):"))
         self.master_lbl.setStyleSheet("color: #5a6b63;")
         ml.addWidget(self.master_lbl)
         self.master = QLabel("")
@@ -267,7 +269,7 @@ class Wizard(QWidget):
         self.master.setStyleSheet(f"font-family: 'Noto Sans Mono'; font-size: 30px; font-weight: 800; color: {GREEN};")
         self.master.setAlignment(Qt.AlignmentFlag.AlignCenter)
         ml.addWidget(self.master)
-        self.yazdim = QCheckBox("Öğretmen PIN'in fotoğrafını çekti")
+        self.yazdim = QCheckBox(_t("Öğretmen PIN'in fotoğrafını çekti"))
         self.yazdim.toggled.connect(self.master_done)
         ml.addWidget(self.yazdim)
         self.mp.hide()
@@ -275,11 +277,11 @@ class Wizard(QWidget):
         p.lay.addStretch(1)
         self.stack.addWidget(p)
 
-        p = Page("İnternetsiz Vikipedi", "Türkçe Vikipedi'yi bu tahtaya indirirseniz internet olmadan da açılır. "
+        p = Page(_t("İnternetsiz Vikipedi"), _t("Türkçe Vikipedi'yi bu tahtaya indirirseniz internet olmadan da açılır. "
                                          "1,6 GB ile 8,3 GB arasında paket seçenekleri var; indirme arka planda "
-                                         "sürer. İsterseniz daha sonra menüden de indirebilirsiniz.")
+                                         "sürer. İsterseniz daha sonra menüden de indirebilirsiniz."))
         vr = QHBoxLayout()
-        self.viki = QPushButton("Şimdi indir")
+        self.viki = QPushButton(_t("Şimdi indir"))
         self.viki.setObjectName("ana")
         self.viki.clicked.connect(self.vikipedi)
         vr.addWidget(self.viki)
@@ -291,15 +293,15 @@ class Wizard(QWidget):
         p.lay.addStretch(1)
         self.stack.addWidget(p)
 
-        p = Page("Görünüm", "Tahtanın görünüşünü seçin. Bu seçim tahtadaki <b>bütün öğretmen hesaplarına</b> "
-                            "uygulanır; emin değilseniz olduğu gibi bırakın.")
+        p = Page(_t("Görünüm"), _t("Tahtanın görünüşünü seçin. Bu seçim tahtadaki <b>bütün öğretmen hesaplarına</b> "
+                            "uygulanır; emin değilseniz olduğu gibi bırakın."))
         sec = QLabel("Panel")
         sec.setStyleSheet("font-size: 21px; font-weight: 800; color: #10241c;")
         p.lay.addWidget(sec)
         self.panel_grp = QButtonGroup(self)
         pr = QHBoxLayout()
         pr.setSpacing(18)
-        for key, label in (("koyu", "Koyu · varsayılan"), ("acik", "Açık")):
+        for key, label in (("koyu", _t("Koyu · varsayılan")), ("acik", _t("Açık"))):
             b = QToolButton()
             b.setText(label)
             b.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
@@ -320,7 +322,7 @@ class Wizard(QWidget):
             if key == "koyu":
                 b.setChecked(True)
         p.lay.addLayout(pr)
-        sec = QLabel("Renk")
+        sec = QLabel(_t("Renk"))
         sec.setStyleSheet("font-size: 21px; font-weight: 800; color: #10241c; margin-top: 8px;")
         p.lay.addWidget(sec)
         self.renk_grp = QButtonGroup(self)
@@ -340,32 +342,32 @@ class Wizard(QWidget):
             if key == "yesil":
                 b.setChecked(True)
         p.lay.addLayout(rr)
-        note = QLabel("Sonradan yönetici, menüdeki Kilit Ayarları → Görünüm'den değiştirebilir.")
+        note = QLabel(_t("Sonradan yönetici, menüdeki Kilit Ayarları → Görünüm'den değiştirebilir."))
         note.setStyleSheet("color: #56675f; font-size: 16px;")
         p.lay.addWidget(note)
         p.lay.addStretch(1)
         self.stack.addWidget(p)
 
-        p = Page("MEB / Lider (isteğe bağlı)",
-                 "Okulunuzun tahtaları MEB'in <b>Lider</b> sistemiyle yönetiliyorsa bu tahtayı da bağlayabilirsiniz. "
+        p = Page(_t("MEB / Lider (isteğe bağlı)"),
+                 _t("Okulunuzun tahtaları MEB'in <b>Lider</b> sistemiyle yönetiliyorsa bu tahtayı da bağlayabilirsiniz. "
                  "Sunucu adresini, kullanıcı adını ve şifreyi <b>okulun bilişim yöneticisi</b> verir. "
-                 "Bilmiyorsanız bu adımı atlayın; sonradan Kilit Ayarları'ndan da bağlanabilir.")
-        self.lider_ac = QCheckBox("Bu tahtayı okulun Lider sunucusuna bağla")
+                 "Bilmiyorsanız bu adımı atlayın; sonradan Kilit Ayarları'ndan da bağlanabilir."))
+        self.lider_ac = QCheckBox(_t("Bu tahtayı okulun Lider sunucusuna bağla"))
         p.lay.addWidget(self.lider_ac)
         self.lider_form = QWidget()
         lf = QFormLayout(self.lider_form)
         lf.setSpacing(12)
         lf.setContentsMargins(0, 0, 0, 0)
         self.lider_sunucu, self.lider_kul, self.lider_sifre = QLineEdit(), QLineEdit(), QLineEdit()
-        self.lider_sunucu.setPlaceholderText("ör. lider.ilce.meb.gov.tr")
+        self.lider_sunucu.setPlaceholderText(_t("ör. lider.ilce.meb.gov.tr"))
         self.lider_sifre.setEchoMode(QLineEdit.EchoMode.Password)
-        lf.addRow("Sunucu:", self.lider_sunucu)
-        lf.addRow("Kullanıcı adı:", self.lider_kul)
-        lf.addRow("Şifre:", self.lider_sifre)
+        lf.addRow(_t("Sunucu:"), self.lider_sunucu)
+        lf.addRow(_t("Kullanıcı adı:"), self.lider_kul)
+        lf.addRow(_t("Şifre:"), self.lider_sifre)
         p.lay.addWidget(self.lider_form)
-        lnot = QLabel("Bağlanınca tahta kendini Lider'e <b>OKULIX</b> olarak bildirir. Ekranın altındaki panelde her zaman "
+        lnot = QLabel(_t("Bağlanınca tahta kendini Lider'e <b>OKULIX</b> olarak bildirir. Ekranın altındaki panelde her zaman "
                       "bir <b>“MEB Lider” işareti</b> görünür; tahtanın uzaktan yönetildiğini herkes bilir. "
-                      "Öğretmen hesaplarına ve PIN girişine dokunulmaz.")
+                      "Öğretmen hesaplarına ve PIN girişine dokunulmaz."))
         lnot.setWordWrap(True)
         lnot.setStyleSheet("color: #56675f; font-size: 16px;")
         p.lay.addWidget(lnot)
@@ -378,10 +380,10 @@ class Wizard(QWidget):
             self.stack.addWidget(p)
         self.lider_i = 5 if LIDER else -1
 
-        p = Page("Hazır!", "Tahta kullanıma hazır. “Bitir”e dokununca giriş ekranına dönülür; öğretmenler QR kodu "
+        p = Page(_t("Hazır!"), _t("Tahta kullanıma hazır. “Bitir”e dokununca giriş ekranına dönülür; öğretmenler QR kodu "
                            "telefonun kamerasıyla okutarak ya da “Telefonum yok” ile giriş yapar.<br><br>"
                            "Okul bilgilerini ve öğretmenleri sonradan menüdeki <b>Kilit Ayarları</b>'ndan "
-                           "değiştirebilirsiniz.")
+                           "değiştirebilirsiniz."))
         p.lay.addStretch(1)
         self.stack.addWidget(p)
 
@@ -403,22 +405,22 @@ class Wizard(QWidget):
 
     def update_buttons(self):
         i = self.stack.currentIndex()
-        self.steps.setText(f"Adım {i + 1} / {self.stack.count()}")
+        self.steps.setText(_t('Adım {0} / {1}').format((i + 1), (self.stack.count())))
         self.back.setVisible(i == 1 or (i == 2 and not self.school_saved))
         last = i == self.stack.count() - 1
-        self.next.setText("Bitir" if last else ("Sonra ›" if i == 3 else
-                          (("Bağlan ›" if self.lider_ac.isChecked() else "Atla ›") if i == self.lider_i else "Devam ›")))
+        self.next.setText(_t("Bitir") if last else (_t("Sonra ›") if i == 3 else
+                          ((_t("Bağlan ›") if self.lider_ac.isChecked() else _t("Atla ›")) if i == self.lider_i else _t("Devam ›"))))
         self.next.setEnabled(not (i == 2 and (self.n < MIN_TEACHERS or self.pending)))
 
     def forward(self):
         i = self.stack.currentIndex()
         if i == 1:
             if not self.okul.text().strip():
-                return self.err.setText("Okul adını yazın.")
+                return self.err.setText(_t("Okul adını yazın."))
             if len(self.kod.text().replace("-", "").replace(" ", "")) < 6:
-                return self.err.setText("Okul kodu en az 6 karakter olmalı (ya da “Yeni kod oluştur”a dokunun).")
+                return self.err.setText(_t("Okul kodu en az 6 karakter olmalı (ya da “Yeni kod oluştur”a dokunun)."))
         if i == 2 and self.n < MIN_TEACHERS:
-            return self.err.setText(f"En az {MIN_TEACHERS} öğretmen hesabı açın.")
+            return self.err.setText(_t('En az {0} öğretmen hesabı açın.').format((MIN_TEACHERS)))
         if i == 4 and not self.save_look():
             return
         if i == self.lider_i and self.lider_ac.isChecked() and not self.lider_baglan():
@@ -442,14 +444,14 @@ class Wizard(QWidget):
         except OSError:
             r = None
         if r is None or r.returncode != 0:
-            self.err.setText("Görünüm kaydedilemedi (yönetici şifresi girilmedi ya da yanlış). Tekrar deneyin.")
+            self.err.setText(_t("Görünüm kaydedilemedi (yönetici şifresi girilmedi ya da yanlış). Tekrar deneyin."))
             return False
         subprocess.Popen(["/usr/lib/okulix/gorunum-uygula"], start_new_session=True)
         return True
 
     def refresh_teachers(self):
         left = max(0, MIN_TEACHERS - self.n)
-        self.count.setText(f"Açılan öğretmen hesabı: {self.n}" + (f" · en az {left} tane daha" if left else (" ✓" if self.n else " · isteğe bağlı")))
+        self.count.setText(_t('Açılan öğretmen hesabı: {0}').format((self.n)) + (_t(' · en az {0} tane daha').format((left)) if left else (" ✓" if self.n else _t(" · isteğe bağlı"))))
         self.added.setText("".join(f"✓ {n}<br>" for n in self.names))
         self.added.setVisible(bool(self.names))
         self.update_buttons()
@@ -460,7 +462,7 @@ class Wizard(QWidget):
         t = {"ad": self.ad.text().strip(), "hitap": self.hitap.text().strip()}
         if not t["ad"]:
             self.ad.setFocus()
-            return self.err.setText("Öğretmenin adını soyadını yazın.")
+            return self.err.setText(_t("Öğretmenin adını soyadını yazın."))
         if self.school_saved:
             cmd, d = "ogretmen-ekle", t
         else:
@@ -473,15 +475,14 @@ class Wizard(QWidget):
         except ValueError:
             out = {}
         if r.returncode != 0 or not out.get("ana") or not out.get("pin"):
-            return self.err.setText(out.get("hata") or "Kaydedilemedi (yönetici şifresi gerekli).")
+            return self.err.setText(out.get("hata") or _t("Kaydedilemedi (yönetici şifresi gerekli)."))
         self.err.setText("")
         self.school_saved = True
         self.n += 1
         self.names.append(t["ad"])
         for w in (self.ad, self.hitap):
             w.clear()
-        self.mp_who.setText(f"<b>{t['ad']}</b> için PIN. Tahtayı bununla açar. "
-                            "<b>📸 Öğretmen bu ekranın fotoğrafını telefonuyla çeksin; bir daha gösterilmeyecek.</b>")
+        self.mp_who.setText(_t('<b>{0}</b> için PIN. Tahtayı bununla açar. <b>📸 Öğretmen bu ekranın fotoğrafını telefonuyla çeksin; bir daha gösterilmeyecek.</b>').format((t['ad'])))
         self.pin.setText(out["pin"][:3] + " " + out["pin"][3:])
         self.master.setText(out["ana"])
         self.yazdim.setChecked(False)
@@ -494,7 +495,7 @@ class Wizard(QWidget):
     def okul_dosyasi(self):
         if not self.sinif.text().strip():
             self.sinif.setFocus()
-            return self.err.setText("Önce bu tahtanın sınıfını yazın (ör. 7-A), sonra okul dosyasını seçin.")
+            return self.err.setText(_t("Önce bu tahtanın sınıfını yazın (ör. 7-A), sonra okul dosyasını seçin."))
         from PyQt6.QtCore import QLibraryInfo, QTranslator
         if not getattr(self, "_qt_tr", None):
             self._qt_tr = QTranslator()
@@ -503,7 +504,7 @@ class Wizard(QWidget):
         surucu = cikarilabilir_baglar()
         yol = self.okul_dosyasi_bul(surucu)
         if yol is None:
-            d = QFileDialog(self, "Okul dosyası seç", "/media", "OKULIX okul dosyası (*.okulix)")
+            d = QFileDialog(self, _t("Okul dosyası seç"), "/media", _t("OKULIX okul dosyası (*.okulix)"))
             d.setOption(QFileDialog.Option.DontUseNativeDialog, True)
             d.setFileMode(QFileDialog.FileMode.ExistingFile)
             d.setSidebarUrls([QUrl.fromLocalFile(x) for x in surucu + ["/media", os.path.expanduser("~")]
@@ -526,14 +527,14 @@ class Wizard(QWidget):
             with open(yol, encoding="utf-8") as f:
                 dosya = json.load(f)
         except (OSError, ValueError):
-            return self.err.setText("Bu dosya okunamadı. OKULIX okul dosyası mı?")
+            return self.err.setText(_t("Bu dosya okunamadı. OKULIX okul dosyası mı?"))
         r = self.yetkili("okul-dosyasi-yukle", {"dosya": dosya, "sinif": self.sinif.text().strip()})
         try:
             out = json.loads(r.stdout or "{}")
         except ValueError:
             out = {}
         if r.returncode != 0:
-            return self.err.setText(out.get("hata") or "Okul dosyası yüklenemedi (yönetici şifresi gerekli).")
+            return self.err.setText(out.get("hata") or _t("Okul dosyası yüklenemedi (yönetici şifresi gerekli)."))
         self.okul.setText(out.get("okul_adi", ""))
         if out.get("lider_sunucu"):
             self.lider_sunucu.setText(out["lider_sunucu"])
@@ -553,18 +554,17 @@ class Wizard(QWidget):
                        if o.get("gizli") and o.get("ad") not in self.names][:out.get("okul_pini", 0)]
         self.n += out.get("okul_pini", 0)
         if not yeni and out.get("okul_pini"):
-            QMessageBox.information(self, "Okul dosyası", "<b>Okul dosyası yüklendi ✓</b>"
+            QMessageBox.information(self, _t("Okul dosyası"), _t("<b>Okul dosyası yüklendi ✓</b>")
                                     + (f" · Wi-Fi: {out['wifi']}" if out.get("wifi") else "")
-                                    + f"<br><br><b>{out['okul_pini']} öğretmen</b> okulun PIN'iyle eklendi: diğer "
-                                    "tahtalarda kullandıkları PIN ve ana şifre bu tahtada da geçerli.")
+                                    + _t("<br><br><b>{0} öğretmen</b> okulun PIN'iyle eklendi: diğer tahtalarda kullandıkları PIN ve ana şifre bu tahtada da geçerli.").format((out['okul_pini'])))
         if yeni:
             satir = "".join(f"<tr><td>{t['ad']}</td><td style='font-family: monospace; font-size: 22px; color: {GREEN}'>"
                             f"<b>{t['pin'][:3]} {t['pin'][3:]}</b></td><td style='font-family: monospace'>{t['ana']}</td></tr>"
                             for t in yeni)
-            self.mp_who.setText("<b>Okul dosyası yüklendi ✓</b>" + (f" · Wi-Fi: {out['wifi']}" if out.get("wifi") else "")
-                                + "<br>Öğretmenlerin bu tahtadaki PIN'leri. <b>📸 Telefonla fotoğrafını çekin; "
+            self.mp_who.setText(_t("<b>Okul dosyası yüklendi ✓</b>") + (f" · Wi-Fi: {out['wifi']}" if out.get("wifi") else "")
+                                + _t("<br>Öğretmenlerin bu tahtadaki PIN'leri. <b>📸 Telefonla fotoğrafını çekin; "
                                 "bir daha gösterilmeyecek.</b><table cellpadding='3'><tr><th align='left'>Öğretmen</th>"
-                                "<th align='left'>PIN</th><th align='left'>Ana şifre</th></tr>" + satir + "</table>")
+                                "<th align='left'>PIN</th><th align='left'>Ana şifre</th></tr>") + satir + "</table>")
             for w in (self.pin, self.master_lbl, self.master):
                 w.hide()
             self.yazdim.setChecked(False)
@@ -588,19 +588,18 @@ class Wizard(QWidget):
         if not bulunan:
             return None
         if len(bulunan) == 1:
-            m = QMessageBox(QMessageBox.Icon.Question, "Okul dosyası",
-                            f"Takılı diskte bir okul dosyası bulundu:<br><br><b>{os.path.basename(bulunan[0])}</b>"
-                            f"<br><span style='color: gray'>{os.path.dirname(bulunan[0])}</span><br><br>Yüklensin mi?",
+            m = QMessageBox(QMessageBox.Icon.Question, _t("Okul dosyası"),
+                            _t("Takılı diskte bir okul dosyası bulundu:<br><br><b>{0}</b><br><span style='color: gray'>{1}</span><br><br>Yüklensin mi?").format((os.path.basename(bulunan[0])), (os.path.dirname(bulunan[0]))),
                             parent=self)
-            evet = m.addButton("Yükle", QMessageBox.ButtonRole.AcceptRole)
-            m.addButton("Başka dosya seç", QMessageBox.ButtonRole.RejectRole)
+            evet = m.addButton(_t("Yükle"), QMessageBox.ButtonRole.AcceptRole)
+            m.addButton(_t("Başka dosya seç"), QMessageBox.ButtonRole.RejectRole)
             m.setDefaultButton(evet)
             m.exec()
             return bulunan[0] if m.clickedButton() is evet else None
         adlar = [os.path.relpath(b, "/media") if b.startswith("/media/") else b for b in bulunan]
-        diger = "Başka dosya seç…"
-        sec, ok = QInputDialog.getItem(self, "Okul dosyası", "Takılı disklerde birden çok okul dosyası bulundu. "
-                                       "Hangisi yüklensin?", adlar + [diger], 0, False)
+        diger = _t("Başka dosya seç…")
+        sec, ok = QInputDialog.getItem(self, _t("Okul dosyası"), _t("Takılı disklerde birden çok okul dosyası bulundu. "
+                                       "Hangisi yüklensin?"), adlar + [diger], 0, False)
         if not ok:
             return ""
         return None if sec == diger else bulunan[adlar.index(sec)]
@@ -608,11 +607,11 @@ class Wizard(QWidget):
     def lider_baglan(self):
         sunucu, kul, sifre = self.lider_sunucu.text().strip(), self.lider_kul.text().strip(), self.lider_sifre.text()
         if not (sunucu and kul and sifre):
-            self.err.setText("Sunucu, kullanıcı adı ve şifreyi yazın ya da kutunun işaretini kaldırıp atlayın.")
+            self.err.setText(_t("Sunucu, kullanıcı adı ve şifreyi yazın ya da kutunun işaretini kaldırıp atlayın."))
             return False
         self.err.setText("")
         self.next.setEnabled(False)
-        self.next.setText("Bağlanıyor…")
+        self.next.setText(_t("Bağlanıyor…"))
         QApplication.processEvents()
         r = self.yetkili("lider-baglan", {"sunucu": sunucu, "kullanici": kul, "sifre": sifre})
         self.lider_sifre.setText("")
@@ -623,7 +622,7 @@ class Wizard(QWidget):
                 hata = json.loads(r.stdout or "{}").get("hata")
             except ValueError:
                 hata = None
-            self.err.setText(hata or "Lider'e bağlanılamadı (yönetici şifresi gerekli).")
+            self.err.setText(hata or _t("Lider'e bağlanılamadı (yönetici şifresi gerekli)."))
             return False
         return True
 
@@ -642,8 +641,8 @@ class Wizard(QWidget):
 
     def vikipedi(self):
         subprocess.Popen(["/usr/bin/python3", "/usr/lib/okulix/vikipedi.py", "--indir"], start_new_session=True)
-        self.viki_note.setText("İndirme penceresi açıldı. Paketi seçin; indirme arka planda sürer.")
-        self.next.setText("Devam ›")
+        self.viki_note.setText(_t("İndirme penceresi açıldı. Paketi seçin; indirme arka planda sürer."))
+        self.next.setText(_t("Devam ›"))
 
     def closeEvent(self, e):
         if not self.done_setup:

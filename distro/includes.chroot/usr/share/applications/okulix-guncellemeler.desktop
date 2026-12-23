@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Güncellemeler
-Comment=Tahtayı güncelle (siz ne zaman isterseniz)
+Name=Updates
+Name[tr]=Güncellemeler
+Comment=Update the board (whenever you choose)
+Comment[tr]=Tahtayı güncelle (siz ne zaman isterseniz)
 Exec=/usr/lib/okulix/guncellemeler.py
 Icon=system-software-update
 Categories=System;Settings;

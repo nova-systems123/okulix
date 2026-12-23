@@ -1,5 +1,5 @@
 #!/bin/sh
-# OKULIX: plain Turkish names for apps (teachers don't know "Okular" or "Kamoso").
+# OKULIX: plain Turkish (Name[tr]) and English (Name) names for apps (teachers don't know "Okular" or "Kamoso").
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -56,6 +56,7 @@ python3 -I - <<'PY' || w "python step failed"
 import os
 SRC, DST = "/usr/share/applications", "/usr/local/share/applications"
 DROP = ("Name[tr]=", "GenericName[tr]=", "Comment[tr]=", "Keywords[tr]=", "NoDisplay=")
+EN = {'chromium.desktop': ('Internet', 'Opens websites (YouTube, Google, Wikipedia…)'), 'org.kde.dolphin.desktop': ('My Files', 'Files, folders and USB sticks'), 'org.kde.konsole.desktop': ('Terminal (Advanced)', 'Command line — technical use only'), 'org.kde.kwrite.desktop': ('Notepad', 'Simple text writing'), 'systemsettings.desktop': ('Settings', 'Display, sound, touch and network settings'), 'org.kde.spectacle.desktop': ('Screenshot', 'Take a picture of the screen'), 'org.kde.khelpcenter.desktop': ('Help', 'Help documents'), 'org.kde.kinfocenter.desktop': ('System Information', "This computer's hardware information"), 'org.kde.plasma-systemmonitor.desktop': ('Task Manager', 'Close a frozen app'), 'org.kde.kdeconnect.app.desktop': ('Phone Connection', 'Connect your phone to the board'), 'libreoffice-impress.desktop': ('Presentation', 'Opens and shows PowerPoint (.pptx) files'), 'libreoffice-writer.desktop': ('Document', 'Opens and writes Word (.docx) files'), 'libreoffice-calc.desktop': ('Spreadsheet', 'Opens Excel (.xlsx) files'), 'libreoffice-draw.desktop': ('Drawing', 'Diagrams and drawing documents'), 'libreoffice-math.desktop': ('Formula', 'Maths formulas'), 'libreoffice-startcenter.desktop': ('Office', 'All office apps'), 'org.kde.okular.desktop': ('PDF Reader', 'Opens PDF files; write on them'), 'vlc.desktop': ('Video Player', 'Plays videos and music'), 'org.kde.gwenview.desktop': ('Pictures', 'Shows photos and pictures'), 'org.kde.ark.desktop': ('Archive (ZIP)', 'Opens ZIP/RAR files'), 'org.kde.kcalc.desktop': ('Calculator', 'Calculator'), 'org.kde.kolourpaint.desktop': ('Paint', 'Simple painting program'), 'org.kde.kamoso.desktop': ('Document Camera', 'Show the camera on the board'), 'org.kde.gcompris-qt.desktop': ('Learning Games', 'Preschool and primary school activities (GCompris)'), 'org.kde.gcompris.desktop': ('Learning Games', 'Preschool and primary school activities (GCompris)'), 'org.kde.kgeography.desktop': ('Geography', 'Maps, regions, capitals'), 'org.kde.kbruch.desktop': ('Fractions', 'Fraction exercises'), 'org.kde.kalzium.desktop': ('Periodic Table', 'Elements and chemistry'), 'org.kde.marble.desktop': ('World Map', 'Globe and maps'), 'org.kde.kstars.desktop': ('Night Sky', 'Stars and planets'), 'org.kde.step.desktop': ('Physics Experiments', 'Physics simulations'), 'org.kde.kturtle.desktop': ('Coding (Turtle)', 'Programming for children'), 'tuxpaint.desktop': ('Painting for Kids', 'Painting for young children')}
 
 def rewrite(fid, add):
     src = os.path.join(SRC, fid)
@@ -71,6 +72,7 @@ def rewrite(fid, add):
             if ln.startswith("Name="): orig_name = ln[5:]
             if "=" in ln: present.add(ln.split("=", 1)[0])
             if ln.startswith(DROP): continue
+            if fid in EN and ln.startswith(("Name=", "Comment=", "GenericName=")): continue
         out.append(ln)
         if s == "[Desktop Entry]" and not done:
             out.append("@@ADD@@"); done = True
@@ -87,8 +89,9 @@ for row in open("/tmp/okulix-names.tsv", encoding="utf-8"):
     row = row.rstrip("\n")
     if not row: continue
     fid, name, comment, kw = row.split("\t")
-    rewrite(fid, [f"Name[tr]={name}", "GenericName[tr]=@ORIG@", f"Comment[tr]={comment}",
-                  f"Keywords[tr]={kw};@ORIG@;"])
+    en = EN.get(fid)
+    rewrite(fid, ([f"Name={en[0]}", "GenericName=@ORIG@", f"Comment={en[1]}"] if en else [])
+            + [f"Name[tr]={name}", "GenericName[tr]=@ORIG@", f"Comment[tr]={comment}", f"Keywords[tr]={kw};@ORIG@;"])
 for fid in open("/tmp/okulix-hide.txt").read().split():
     rewrite(fid, ["NoDisplay=true"])
 PY

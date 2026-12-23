@@ -3,6 +3,9 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
+import dil  # noqa: E402
 import configparser
 import difflib
 import datetime as dt
@@ -33,12 +36,12 @@ LESSONS = os.path.join(HOME, "Tahta Dersleri")
 
 FIRST = ["okulix-tahta", "okulix-ders-modu", "okulix-sinif-araclari",
          "okulix-telefondan-gonder", "okulix-vikipedi", "okulix-okul-saatleri"]
-GROUPS = [("Ofis", {"Office"}), ("Medya", {"AudioVideo", "Audio", "Video", "Graphics", "Photography"}),
-          ("İnternet", {"Network", "WebBrowser"}), ("Araçlar", set())]
+GROUPS = [(_t("Ofis"), {"Office"}), (_t("Medya"), {"AudioVideo", "Audio", "Video", "Graphics", "Photography"}),
+          (_t("İnternet"), {"Network", "WebBrowser"}), (_t("Araçlar"), set())]
 LAST = ["okulix-sorun-giderme", "okulix-geri-bildirim", "okulix-tur", "systemsettings", "org.kde.konsole"]
 WEB = [("🌐 e-Okul", "https://e-okul.meb.gov.tr"), ("🌐 EBA", "https://www.eba.gov.tr")]
-NEW = {"okulix-tahta": "+ Yeni tahta", "libreoffice-writer": "+ Yeni belge",
-       "libreoffice-calc": "+ Yeni tablo", "libreoffice-impress": "+ Yeni sunum"}
+NEW = {"okulix-tahta": _t("+ Yeni tahta"), "libreoffice-writer": _t("+ Yeni belge"),
+       "libreoffice-calc": _t("+ Yeni tablo"), "libreoffice-impress": _t("+ Yeni sunum")}
 
 
 def fold(s):
@@ -49,8 +52,9 @@ def fold(s):
 class App:
     def __init__(self, did, path, d):
         self.id, self.path = did, path
-        self.name = d.get("Name[tr]") or d.get("Name", did)
-        self.generic = d.get("GenericName[tr]") or d.get("GenericName", "")
+        loc = "" if dil.DIL == "en" else "[tr]"
+        self.name = d.get(f"Name{loc}") or d.get("Name", did)
+        self.generic = d.get(f"GenericName{loc}") or d.get("GenericName", "")
         self.keywords = (d.get("Keywords[tr]", "") + ";" + d.get("Keywords", "")).replace(";", " ")
         self.icon_name = d.get("Icon", "")
         self.exec = d.get("Exec", "")
@@ -130,7 +134,7 @@ def load_apps():
         grp = [a for a in rest if a not in taken and (not cats or a.cats & cats)]
         taken.update(grp)
         out += [(a, gname) for a in sorted(grp, key=lambda a: fold(a.name))]
-    out += [(a, "Araçlar") for a in last]
+    out += [(a, _t("Araçlar")) for a in last]
     return out
 
 
@@ -202,7 +206,7 @@ STEP, RADIUS, ICON = math.radians(30), 540, 200
 class Baslat(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("OKULIX Başlat")
+        self.setWindowTitle(_t("OKULIX Başlat"))
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.Tool)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.items, self.shown = [], []
@@ -214,16 +218,16 @@ class Baslat(QWidget):
         self.wheel_acc = 0
 
         self.search = QLineEdit(self)
-        self.search.setPlaceholderText("🔍  Ara… (yazmaya başlayın)")
+        self.search.setPlaceholderText(_t("🔍  Ara… (yazmaya başlayın)"))
         self.search.setObjectName("search")
         self.search.textChanged.connect(self.filter)
         self.search.returnPressed.connect(self.launch_current)
 
-        self.lockb = self.sysbtn("system-lock-screen", "Kilitle", self.lock)
-        self.offb = self.sysbtn("system-shutdown", "Kapat", self.shutdown)
+        self.lockb = self.sysbtn("system-lock-screen", _t("Kilitle"), self.lock)
+        self.offb = self.sysbtn("system-shutdown", _t("Kapat", "Shut down"), self.shutdown)
         self.chips = []
         self.clock = QTimer(self, interval=20000, timeout=self.update)
-        self.panel_hap = QLabel("👁  Okul paneli kontrol ediyor", self)
+        self.panel_hap = QLabel(_t("👁  Okul paneli kontrol ediyor"), self)
         self.panel_hap.setStyleSheet("background: rgba(0,0,0,0.6); color: white; border-radius: 15px; padding: 0 16px;"
                                      " font-size: 13px; font-weight: 700;")
         self.panel_hap.setFixedHeight(30)
@@ -441,7 +445,7 @@ class Baslat(QWidget):
             f.setWeight(QFont.Weight.DemiBold)
             p.setFont(f)
             p.setPen(QColor(255, 255, 255, 200))
-            p.drawText(QRectF(0, cy - 20, W, 40), Qt.AlignmentFlag.AlignCenter, "Bulunamadı. Başka bir kelime deneyin.")
+            p.drawText(QRectF(0, cy - 20, W, 40), Qt.AlignmentFlag.AlignCenter, _t("Bulunamadı. Başka bir kelime deneyin."))
             return
 
         order = sorted(range(n), key=lambda k: -abs(k - self.pos_f))
@@ -492,47 +496,47 @@ class Baslat(QWidget):
         self.arrow_rects = (QRectF(44, cy - 30, 60, 60), QRectF(W - 104, cy - 30, 60, 60))
 
     def lesson_line(self, now):
-        days = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
-        months = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim",
-                  "Kasım", "Aralık"]
+        days = [_t("Pazartesi"), _t("Salı"), _t("Çarşamba"), _t("Perşembe"), _t("Cuma"), _t("Cumartesi"), _t("Pazar")]
+        months = [_t("Ocak"), _t("Şubat"), _t("Mart"), _t("Nisan"), _t("Mayıs"), _t("Haziran"), _t("Temmuz"), _t("Ağustos"), _t("Eylül"), _t("Ekim"),
+                  _t("Kasım"), _t("Aralık")]
         date = f"{now.day} {months[now.month - 1]} {days[now.weekday()]}"
         if okulsaat is None:
             return date
         try:
             kind, num, t = okulsaat.state(okulsaat.load(), now)
             if kind == "ders":
-                return f"{num}. ders · {okulsaat.minutes_until(t, now)} dk kaldı"
+                return _t('{0}. ders · {1} dk kaldı').format((num), (okulsaat.minutes_until(t, now)))
             if kind == "teneffus":
-                return f"Teneffüs · {num}. derse {okulsaat.minutes_until(t, now)} dk"
+                return _t('Teneffüs · {0}. derse {1} dk').format((num), (okulsaat.minutes_until(t, now)))
             if kind == "once":
-                return f"{date} · 1. ders {t.strftime('%H:%M')}'de"
+                return _t("{0} · 1. ders {1}'de").format((date), (t.strftime('%H:%M')))
         except Exception:
             pass
         return date
 
     GUNLER = {
-        (1, 1): ("Mutlu yıllar", "🎉"),
-        (18, 3): ("Çanakkale şehitlerimizi saygıyla anıyoruz", ""),
-        (23, 4): ("23 Nisan kutlu olsun", "🎈"),
-        (19, 5): ("19 Mayıs kutlu olsun", "🇹🇷"),
-        (30, 8): ("Zafer Bayramı kutlu olsun", "🇹🇷"),
-        (29, 10): ("Cumhuriyet Bayramı kutlu olsun", "🇹🇷"),
-        (10, 11): ("Atatürk'ü saygı ve özlemle anıyoruz", ""),
-        (24, 11): ("Öğretmenler Gününüz kutlu olsun", "🌷"),
+        (1, 1): (_t("Mutlu yıllar"), "🎉"),
+        (18, 3): (_t("Çanakkale şehitlerimizi saygıyla anıyoruz"), ""),
+        (23, 4): (_t("23 Nisan kutlu olsun"), "🎈"),
+        (19, 5): (_t("19 Mayıs kutlu olsun"), "🇹🇷"),
+        (30, 8): (_t("Zafer Bayramı kutlu olsun"), "🇹🇷"),
+        (29, 10): (_t("Cumhuriyet Bayramı kutlu olsun"), "🇹🇷"),
+        (10, 11): (_t("Atatürk'ü saygı ve özlemle anıyoruz"), ""),
+        (24, 11): (_t("Öğretmenler Gününüz kutlu olsun"), "🌷"),
     }
 
     def greeting(self, now):
         h = now.hour
-        g = ("Günaydın" if 5 <= h < 11 else "İyi günler" if 11 <= h < 17 else "İyi akşamlar" if 17 <= h < 22
-             else "İyi geceler")
+        g = (_t("Günaydın") if 5 <= h < 11 else _t("İyi günler") if 11 <= h < 17 else _t("İyi akşamlar") if 17 <= h < 22
+             else _t("İyi geceler"))
         icon = "👋"
         special = self.GUNLER.get((now.day, now.month))
         if special:
             g, icon = special
         elif now.weekday() == 4 and h >= 14:
-            g = "İyi hafta sonları"
+            g = _t("İyi hafta sonları")
         elif now.weekday() == 0 and 5 <= h < 11:
-            g, icon = "Haftaya güzel bir başlangıç", "☀️"
+            g, icon = _t("Haftaya güzel bir başlangıç"), "☀️"
         name = ""
         try:
             with open(f"/run/user/{os.getuid()}/okulix-ogretmen", encoding="utf-8") as fh:
@@ -634,7 +638,7 @@ def main():
             QDBusInterface(SERVICE, PATH, SERVICE, bus).call("toggle")
         return 0
     app = QApplication(sys.argv); okulixtema.uygula(app)
-    app.setApplicationName("OKULIX Başlat")
+    app.setApplicationName(_t("OKULIX Başlat"))
     app.setDesktopFileName("okulix-baslat")
     app.setQuitOnLastWindowClosed(False)
     w = Baslat()

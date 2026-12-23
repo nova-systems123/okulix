@@ -60,12 +60,24 @@
 <script>
   const days = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"],
         months = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  // OKULIX Turkish / English: Chromium's language follows the system
+  const EN = (navigator.language || "").startsWith("en");
+  if (EN) {
+    days.splice(0, 7, "Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday");
+    months.splice(0, 12, "January","February","March","April","May","June","July","August","September","October","November","December");
+    document.documentElement.lang = "en"; document.title = "OKULIX Start";
+    const inp = document.querySelector("input"); inp.placeholder = "Search Google"; inp.setAttribute("aria-label", "Search Google");
+    const h2 = document.querySelectorAll("h2"); if (h2[0]) h2[0].textContent = "School"; if (h2[1]) h2[1].textContent = "General";
+    for (const b of document.querySelectorAll("a b")) if (b.textContent === "Vikipedi") {
+      b.textContent = "Wikipedia"; b.parentNode.href = "https://en.wikipedia.org/"; b.nextSibling.textContent = "en.wikipedia.org"; }
+  }
   function tick() {
     const d = new Date(), h = d.getHours();
     document.getElementById("when").textContent =
       `${d.getDate()} ${months[d.getMonth()]} ${days[d.getDay()]} · ${String(h).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
     document.getElementById("hello").textContent =
-      (h >= 22 || h < 5) ? "İyi geceler" : h < 12 ? "Günaydın" : h < 18 ? "İyi dersler" : "İyi akşamlar";   // alfa 11: same hours as the menu
+      EN ? ((h >= 22 || h < 5) ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Have a good lesson" : "Good evening")
+         : (h >= 22 || h < 5) ? "İyi geceler" : h < 12 ? "Günaydın" : h < 18 ? "İyi dersler" : "İyi akşamlar";   // alfa 11: same hours as the menu
   }
   tick(); setInterval(tick, 10000);
   if (!matchMedia("(any-pointer: coarse)").matches) document.querySelector("input").focus();   // alfa 11: no keyboard pop-up on touch boards

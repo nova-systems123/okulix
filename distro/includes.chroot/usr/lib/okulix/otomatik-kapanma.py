@@ -3,6 +3,8 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
 import configparser
 import datetime as dt
 import os
@@ -52,7 +54,7 @@ class Warning(QWidget):
         super().__init__()
         self.left = minutes * 60
         self.on_cancel = on_cancel
-        self.setWindowTitle("Otomatik Kapanma")
+        self.setWindowTitle(_t("Otomatik Kapanma"))
         self.setWindowIcon(QIcon.fromTheme("system-shutdown"))
         self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint)
         self.setStyleSheet("""
@@ -65,7 +67,7 @@ class Warning(QWidget):
         v = QVBoxLayout(self)
         v.setContentsMargins(60, 50, 60, 50)
         v.setSpacing(24)
-        t = QLabel("Okul günü bitti — bilgisayar kapanıyor")
+        t = QLabel(_t("Okul günü bitti — bilgisayar kapanıyor"))
         t.setAlignment(Qt.AlignmentFlag.AlignCenter)
         t.setWordWrap(True)
         t.setStyleSheet("font-size: 40px; font-weight: 800;")
@@ -74,14 +76,14 @@ class Warning(QWidget):
         self.count.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.count.setStyleSheet("font-size: 170px; font-weight: 800;")
         v.addWidget(self.count)
-        hint = QLabel("Kaydedilmemiş işiniz varsa şimdi kaydedin.")
+        hint = QLabel(_t("Kaydedilmemiş işiniz varsa şimdi kaydedin."))
         hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         v.addWidget(hint)
         row = QHBoxLayout()
-        cancel = QPushButton("İptal — bugün kapatma")
+        cancel = QPushButton(_t("İptal — bugün kapatma"))
         cancel.setObjectName("cancel")
         cancel.clicked.connect(self.cancel)
-        now = QPushButton("Şimdi kapat")
+        now = QPushButton(_t("Şimdi kapat"))
         now.setObjectName("now")
         now.clicked.connect(self.finish)
         row.addWidget(cancel, 2)
@@ -147,7 +149,7 @@ def main():
         return 0
     app = QApplication(sys.argv); okulixtema.uygula(app)
     app.setDesktopFileName("okulix-okul-saatleri")
-    app.setApplicationName("Otomatik Kapanma")
+    app.setApplicationName(_t("Otomatik Kapanma"))
     app.setQuitOnLastWindowClosed(False)
     if "--test" in sys.argv:
         w = Warning(1, app.quit)

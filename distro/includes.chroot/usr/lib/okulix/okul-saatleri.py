@@ -3,6 +3,8 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
 import configparser
 import datetime as dt
 import shutil
@@ -21,7 +23,7 @@ from PyQt6.QtWidgets import (QApplication, QCheckBox, QGridLayout, QGroupBox, QH
 
 GREEN = "#0f7a55"
 HELPER = "/usr/lib/okulix/okul-saatleri-yaz"
-DAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
+DAYS = [_t("Pzt"), _t("Sal"), _t("Çar"), _t("Per"), _t("Cum"), _t("Cmt"), _t("Paz")]
 
 
 def qt(t):
@@ -80,7 +82,7 @@ def render_kapanma(etkin, saat, uyari, gunler):
 class Settings(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Okul Saatleri")
+        self.setWindowTitle(_t("Okul Saatleri"))
         self.setWindowIcon(QIcon.fromTheme("okulix-okul-saatleri", QIcon.fromTheme("preferences-system-time")))
         cfg = okulsaat.load()
         kap = load_kapanma()
@@ -88,10 +90,10 @@ class Settings(QWidget):
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(24, 20, 24, 20)
-        head = QLabel("Okul Saatleri")
+        head = QLabel(_t("Okul Saatleri"))
         head.setObjectName("title")
         outer.addWidget(head)
-        sub = QLabel("Ders saatlerini bir kez girin: tahta hangi derste olduğunuzu gösterir ve zil saatinde haber verir.")
+        sub = QLabel(_t("Ders saatlerini bir kez girin: tahta hangi derste olduğunuzu gösterir ve zil saatinde haber verir."))
         sub.setObjectName("sub")
         sub.setWordWrap(True)
         outer.addWidget(sub)
@@ -101,7 +103,7 @@ class Settings(QWidget):
         v.setContentsMargins(0, 0, 8, 0)
         v.setSpacing(16)
 
-        g = QGroupBox("Ders saatleri")
+        g = QGroupBox(_t("Ders saatleri"))
         gl = QVBoxLayout(g)
         self.grid = QGridLayout()
         self.grid.setHorizontalSpacing(14)
@@ -111,32 +113,32 @@ class Settings(QWidget):
         for a, b in cfg["lessons"]:
             self.add_row(a, b)
         btns = QHBoxLayout()
-        add = QPushButton("+ Ders ekle")
+        add = QPushButton(_t("+ Ders ekle"))
         add.clicked.connect(self.add_after_last)
-        rem = QPushButton("− Son dersi sil")
+        rem = QPushButton(_t("− Son dersi sil"))
         rem.clicked.connect(self.remove_last)
         btns.addWidget(add)
         btns.addWidget(rem)
         btns.addStretch(1)
         gl.addLayout(btns)
         self.zil_days = DayPicker(cfg["zil_gunler"])
-        gl.addWidget(QLabel("Okul günleri:"))
+        gl.addWidget(QLabel(_t("Okul günleri:")))
         gl.addWidget(self.zil_days)
-        self.zil_on = QCheckBox("Zil saatinde bildirim göster ve köşede kalan süreyi göster")
+        self.zil_on = QCheckBox(_t("Zil saatinde bildirim göster ve köşede kalan süreyi göster"))
         self.zil_on.setChecked(cfg["zil_etkin"])
         gl.addWidget(self.zil_on)
-        self.auto_ders = QCheckBox("Ders başlayınca Ders Modu'nu kendiliğinden aç, bitince kapat")
+        self.auto_ders = QCheckBox(_t("Ders başlayınca Ders Modu'nu kendiliğinden aç, bitince kapat"))
         self.auto_ders.setChecked(cfg["ders_modu_otomatik"])
         gl.addWidget(self.auto_ders)
-        self.ten_kilit = QCheckBox("Teneffüste tahtayı kilitle (zilden 1 dakika sonra; öğretmen telefonla açar)")
+        self.ten_kilit = QCheckBox(_t("Teneffüste tahtayı kilitle (zilden 1 dakika sonra; öğretmen telefonla açar)"))
         self.ten_kilit.setChecked(cfg.get("teneffus_kilit", True))
         gl.addWidget(self.ten_kilit)
         v.addWidget(g)
 
-        g2 = QGroupBox("Akşam otomatik kapanma")
+        g2 = QGroupBox(_t("Akşam otomatik kapanma"))
         l2 = QVBoxLayout(g2)
         r = QHBoxLayout()
-        self.kap_on = QCheckBox("Şu saatte kapat:")
+        self.kap_on = QCheckBox(_t("Şu saatte kapat:"))
         self.kap_on.setChecked(kap["etkin"])
         self.kap_time = time_edit(kap["saat"])
         r.addWidget(self.kap_on)
@@ -145,16 +147,16 @@ class Settings(QWidget):
         l2.addLayout(r)
         self.kap_days = DayPicker(kap["gunler"])
         l2.addWidget(self.kap_days)
-        hint = QLabel(f"Kapanmadan {self.uyari} dakika önce büyük bir uyarı çıkar; öğretmen iptal edebilir.")
+        hint = QLabel(_t('Kapanmadan {0} dakika önce büyük bir uyarı çıkar; öğretmen iptal edebilir.').format((self.uyari)))
         hint.setObjectName("sub")
         hint.setWordWrap(True)
         l2.addWidget(hint)
         v.addWidget(g2)
 
-        g3 = QGroupBox("Sabah otomatik açılma")
+        g3 = QGroupBox(_t("Sabah otomatik açılma"))
         l3 = QVBoxLayout(g3)
         r3 = QHBoxLayout()
-        self.wake_on = QCheckBox("Şu saatte kendiliğinden açıl:")
+        self.wake_on = QCheckBox(_t("Şu saatte kendiliğinden açıl:"))
         self.wake_on.setChecked(cfg["acilis_etkin"])
         self.wake_time = time_edit(cfg["acilis_saat"])
         r3.addWidget(self.wake_on)
@@ -163,8 +165,8 @@ class Settings(QWidget):
         l3.addLayout(r3)
         self.wake_days = DayPicker(cfg["acilis_gunler"])
         l3.addWidget(self.wake_days)
-        hint3 = QLabel("Tahtanın donanımı (BIOS) desteklemelidir. Tatillerde kapatmayı unutmayın; "
-                       "yoksa tahta boş okulda da açılır.")
+        hint3 = QLabel(_t("Tahtanın donanımı (BIOS) desteklemelidir. Tatillerde kapatmayı unutmayın; "
+                       "yoksa tahta boş okulda da açılır."))
         hint3.setObjectName("sub")
         hint3.setWordWrap(True)
         l3.addWidget(hint3)
@@ -180,9 +182,9 @@ class Settings(QWidget):
         self.msg = QLabel()
         self.msg.setObjectName("sub")
         bottom.addWidget(self.msg, 1)
-        cancel = QPushButton("Kapat")
+        cancel = QPushButton(_t("Kapat"))
         cancel.clicked.connect(self.close)
-        save = QPushButton("Kaydet")
+        save = QPushButton(_t("Kaydet"))
         save.setObjectName("main")
         save.clicked.connect(self.save)
         bottom.addWidget(cancel)
@@ -191,7 +193,7 @@ class Settings(QWidget):
 
     def add_row(self, a, b):
         n = len(self.rows) + 1
-        lab = QLabel(f"{n}. ders")
+        lab = QLabel(_t('{0}. ders').format((n)))
         e1, e2 = time_edit(a), time_edit(b)
         dash = QLabel("–")
         for col, w in enumerate((lab, e1, dash, e2)):
@@ -219,26 +221,25 @@ class Settings(QWidget):
         lessons = [(py(r[1].time()), py(r[3].time())) for r in self.rows]
         for i, (a, b) in enumerate(lessons, 1):
             if a >= b:
-                QMessageBox.warning(self, "Okul Saatleri", f"{i}. dersin bitişi başlangıcından sonra olmalı.")
+                QMessageBox.warning(self, _t("Okul Saatleri"), _t('{0}. dersin bitişi başlangıcından sonra olmalı.').format((i)))
                 return
             if i > 1 and a < lessons[i - 2][1]:
-                QMessageBox.warning(self, "Okul Saatleri", f"{i}. ders, önceki ders bitmeden başlıyor.")
+                QMessageBox.warning(self, _t("Okul Saatleri"), _t('{0}. ders, önceki ders bitmeden başlıyor.').format((i)))
                 return
-        for on, picker, ad in ((self.zil_on, self.zil_days, "Zil"),
-                               (self.kap_on, self.kap_days, "Otomatik kapanma"),
-                               (self.wake_on, self.wake_days, "Sabah açılışı")):
+        for on, picker, ad in ((self.zil_on, self.zil_days, _t("Zil")),
+                               (self.kap_on, self.kap_days, _t("Otomatik kapanma")),
+                               (self.wake_on, self.wake_days, _t("Sabah açılışı"))):
             if on.isChecked() and not picker.days():
-                QMessageBox.warning(self, "Okul Saatleri", f"{ad} açık ama hiç gün seçilmemiş. "
-                                    "En az bir gün seçin ya da özelliği kapatın.")
+                QMessageBox.warning(self, _t("Okul Saatleri"), _t('{0} açık ama hiç gün seçilmemiş. En az bir gün seçin ya da özelliği kapatın.').format((ad)))
                 return
         saat = okulsaat.render(lessons, self.zil_on.isChecked(), self.auto_ders.isChecked(),
                                self.zil_days.days(), self.wake_on.isChecked(),
                                py(self.wake_time.time()), self.wake_days.days(), self.ten_kilit.isChecked())
         kap = render_kapanma(self.kap_on.isChecked(), py(self.kap_time.time()), self.uyari, self.kap_days.days())
-        self.msg.setText("Yönetici şifresi bekleniyor…")
+        self.msg.setText(_t("Yönetici şifresi bekleniyor…"))
         QApplication.processEvents()
         if not shutil.which("pkexec"):
-            self.msg.setText("Kaydedilemedi: yönetici aracı (pkexec) eksik. OKULIX'i güncelleyin.")
+            self.msg.setText(_t("Kaydedilemedi: yönetici aracı (pkexec) eksik. OKULIX'i güncelleyin."))
             return
         payload = saat + "\n@@@KAPANMA@@@\n" + kap
         try:
@@ -247,9 +248,9 @@ class Settings(QWidget):
         except (OSError, subprocess.TimeoutExpired):
             ok = False
         if ok:
-            self.msg.setText("Kaydedildi ✓  Yeni saatler hemen geçerli.")
+            self.msg.setText(_t("Kaydedildi ✓  Yeni saatler hemen geçerli."))
         else:
-            self.msg.setText("Kaydedilemedi (yönetici şifresi girilmedi ya da yanlış).")
+            self.msg.setText(_t("Kaydedilemedi (yönetici şifresi girilmedi ya da yanlış)."))
 
 
 def main():

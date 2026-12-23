@@ -3,6 +3,8 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
 import base64
 import datetime as dt
 import time
@@ -25,9 +27,9 @@ except ImportError:
 
 LESSONS = os.path.expanduser("~/Tahta Dersleri")
 COLORS = ["#111111", "#1e63d6", "#e53935", "#1b9e4b", "#ff9800", "#8e24aa", "#ffffff"]
-WIDTHS = [("İnce", 3), ("Orta", 6), ("Kalın", 12)]
-BACKGROUNDS = [("ekran", "Ekran (şeffaf)"), ("bos", "Düz"), ("cizgili", "Çizgili"), ("kareli", "Kareli"), ("karatahta", "Kara tahta")]
-SHAPES = [("cizgi", "Çizgi"), ("ok", "Ok"), ("dikdortgen", "Dikdörtgen"), ("daire", "Daire")]
+WIDTHS = [(_t("İnce"), 3), (_t("Orta"), 6), (_t("Kalın"), 12)]
+BACKGROUNDS = [("ekran", _t("Ekran (şeffaf)")), ("bos", _t("Düz")), ("cizgili", _t("Çizgili")), ("kareli", _t("Kareli")), ("karatahta", _t("Kara tahta"))]
+SHAPES = [("cizgi", _t("Çizgi")), ("ok", _t("Ok")), ("dikdortgen", _t("Dikdörtgen")), ("daire", _t("Daire"))]
 CHALK = QColor("#21473a")
 
 SVG = {
@@ -582,7 +584,7 @@ class Canvas(QWidget):
         tw, th = img.width() * s, img.height() * s
         self.placing = {"type": "image", "key": key, "rect": [(w - tw) / 2, (h - th) / 2, tw, th]}
         self.drag_from = None
-        self.app.toast("Resmi sürükleyin, köşedeki yeşil noktayla büyütün; bitince boş bir yere dokunun.")
+        self.app.toast(_t("Resmi sürükleyin, köşedeki yeşil noktayla büyütün; bitince boş bir yere dokunun."))
         self.update()
 
     def finish_placing(self):
@@ -659,7 +661,7 @@ class Grip(QWidget):
         self.rail = rail
         self.setFixedSize(size, int(size * 0.42))
         self.setCursor(Qt.CursorShape.OpenHandCursor)
-        self.setToolTip("Sürükleyerek taşıyın")
+        self.setToolTip(_t("Sürükleyerek taşıyın"))
         self.off = None
 
     def paintEvent(self, e):
@@ -708,23 +710,23 @@ class Rail(QFrame):
             s.setFixedSize(int(B * 0.6), 1)
             s.setStyleSheet("background:#4a5a53;")
             lay.addWidget(s, 0, Qt.AlignmentFlag.AlignHCenter)
-        for name, label in (("pen", "Kalem"), ("hl", "Fosforlu kalem"), ("er", "Silgi")):
+        for name, label in (("pen", _t("Kalem")), ("hl", _t("Fosforlu kalem")), ("er", _t("Silgi"))):
             add(name, label, True).clicked.connect(lambda _=False, n=name: app.set_tool(n))
         self.colorbtn = QToolButton()
         self.colorbtn.setFixedSize(B, B)
-        self.colorbtn.setToolTip("Renk ve kalınlık")
+        self.colorbtn.setToolTip(_t("Renk ve kalınlık"))
         self.colorbtn.clicked.connect(lambda: app.open_flyout("renk", self.colorbtn))
         lay.addWidget(self.colorbtn, 0, Qt.AlignmentFlag.AlignHCenter)
         sep()
-        add("sh", "Şekiller", True).clicked.connect(lambda: app.open_flyout("sekil", self.b["sh"]))
-        add("tx", "Yazı", True).clicked.connect(lambda: app.set_tool("tx"))
-        add("im", "Resim ekle").clicked.connect(app.insert_image)
+        add("sh", _t("Şekiller"), True).clicked.connect(lambda: app.open_flyout("sekil", self.b["sh"]))
+        add("tx", _t("Yazı"), True).clicked.connect(lambda: app.set_tool("tx"))
+        add("im", _t("Resim ekle")).clicked.connect(app.insert_image)
         sep()
-        add("un", "Geri al").clicked.connect(app.undo)
-        add("re", "İleri al").clicked.connect(app.redo)
+        add("un", _t("Geri al")).clicked.connect(app.undo)
+        add("re", _t("İleri al")).clicked.connect(app.redo)
         sep()
-        add("ek", "Ekran ↔ Akıllı tahta").clicked.connect(app.screen_mode)
-        add("mn", "Daha fazla").clicked.connect(lambda: app.open_flyout("menu", self.b["mn"]))
+        add("ek", _t("Ekran ↔ Akıllı tahta")).clicked.connect(app.screen_mode)
+        add("mn", _t("Daha fazla")).clicked.connect(lambda: app.open_flyout("menu", self.b["mn"]))
         self.adjustSize()
 
     def set_color_icon(self, color, width):
@@ -759,7 +761,7 @@ class Rail(QFrame):
         elif x + self.width() > W - edge:
             x = W - self.width() - gap
         self.move(x, y)
-        s = QSettings("OKULIX", "Tahta")
+        s = QSettings("OKULIX", _t("Tahta"))
         s.setValue("rail_x", x / max(1, W))
         s.setValue("rail_y", y / max(1, self.app.height()))
         self.app.place_pagebar()
@@ -768,7 +770,7 @@ class Rail(QFrame):
 class Tahta(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("OKULIX Tahta")
+        self.setWindowTitle(_t("OKULIX Tahta"))
         self.setWindowIcon(QIcon.fromTheme("okulix-tahta"))
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         scr = QGuiApplication.primaryScreen().size()
@@ -816,13 +818,13 @@ class Tahta(QWidget):
         h.setContentsMargins(m, m, m, m)
         h.setSpacing(m)
         s = int(self.B * 0.85)
-        self.prevb = RailButton("l", "Önceki sayfa", s)
+        self.prevb = RailButton("l", _t("Önceki sayfa"), s)
         self.prevb.clicked.connect(lambda: self.go(self.index - 1))
         self.pagelbl = QLabel("1 / 1")
         self.pagelbl.setObjectName("pagelbl")
-        self.nextb = RailButton("r", "Sonraki sayfa", s)
+        self.nextb = RailButton("r", _t("Sonraki sayfa"), s)
         self.nextb.clicked.connect(lambda: self.go(self.index + 1))
-        self.addb = RailButton("plus", "Yeni sayfa", s)
+        self.addb = RailButton("plus", _t("Yeni sayfa"), s)
         self.addb.setObjectName("green")
         self.addb.clicked.connect(self.new_page)
         for w in (self.prevb, self.pagelbl, self.nextb, self.addb):
@@ -832,7 +834,7 @@ class Tahta(QWidget):
     def build_showtab(self):
         self.showtab = QPushButton("›", self)
         self.showtab.setObjectName("showtab")
-        self.showtab.setToolTip("Araçları göster")
+        self.showtab.setToolTip(_t("Araçları göster"))
         self.showtab.setFixedSize(int(self.B * 0.6), int(self.B * 1.6))
         self.showtab.clicked.connect(self.unhide)
         self.showtab.hide()
@@ -844,7 +846,7 @@ class Tahta(QWidget):
 
     def restore_rail(self):
         self.restored = True
-        s = QSettings("OKULIX", "Tahta")
+        s = QSettings("OKULIX", _t("Tahta"))
         fx, fy = float(s.value("rail_x", 0.0)), float(s.value("rail_y", 0.06))
         self.rail.move(int(fx * self.width()), int(fy * self.height()))
         self.rail.move_to(self.rail.pos())
@@ -948,7 +950,7 @@ class Tahta(QWidget):
             self.dirty = True
             self.canvas.rebuild()
             self.update_buttons()
-            self.toast("Sayfa temizlendi. Geri almak için ↶")
+            self.toast(_t("Sayfa temizlendi. Geri almak için ↶"))
 
     def hide_tools(self):
         self.close_flyouts()
@@ -1010,9 +1012,9 @@ class Tahta(QWidget):
                 b.clicked.connect(lambda _=False, k=k: (setattr(self, "shape", k), self.set_tool("sh"), self.close_flyouts()))
                 g.addWidget(b, i // 2, i % 2)
         elif kind == "menu":
-            items = [("Arka plan…", lambda: self.open_flyout("arka", anchor)), ("PDF aç", self.open_pdf),
-                     ("Kaydet", self.save), ("Kayıtlı ders aç", self.open_lesson), ("Sayfayı temizle", self.clear_page),
-                     ("Araçları gizle", self.hide_tools), ("Kapat", self.kullanici_kapat)]
+            items = [(_t("Arka plan…"), lambda: self.open_flyout("arka", anchor)), (_t("PDF aç"), self.open_pdf),
+                     (_t("Kaydet"), self.save), (_t("Kayıtlı ders aç"), self.open_lesson), (_t("Sayfayı temizle"), self.clear_page),
+                     (_t("Araçları gizle"), self.hide_tools), (_t("Kapat"), self.kullanici_kapat)]
             for i, (lbl, fn) in enumerate(items):
                 b = QPushButton(lbl)
                 b.setObjectName("menuitem")
@@ -1044,12 +1046,12 @@ class Tahta(QWidget):
         QApplication.processEvents()
         start = next((d for d in (os.path.expanduser("~/Telefondan Gelenler"), os.path.expanduser("~/Resimler"),
                                   os.path.expanduser("~/Pictures")) if os.path.isdir(d)), os.path.expanduser("~"))
-        self.dosya_sec("Resim seçin", start, "Resimler (*.png *.jpg *.jpeg *.webp *.bmp *.gif)", self.insert_image_file)
+        self.dosya_sec(_t("Resim seçin"), start, _t("Resimler (*.png *.jpg *.jpeg *.webp *.bmp *.gif)"), self.insert_image_file)
 
     def insert_image_file(self, path):
         img = QImage(path)
         if img.isNull():
-            self.toast("Bu resim açılamadı.")
+            self.toast(_t("Bu resim açılamadı."))
             return
         if img.width() > 2400 or img.height() > 2400:
             img = img.scaled(2400, 2400, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
@@ -1064,21 +1066,21 @@ class Tahta(QWidget):
         try:
             from PyQt6.QtPdf import QPdfDocument
         except ImportError:
-            self.toast("PDF desteği bu sistemde kurulu değil.")
+            self.toast(_t("PDF desteği bu sistemde kurulu değil."))
             return
         start = next((d for d in (os.path.expanduser("~/Belgeler"), os.path.expanduser("~/Documents")) if os.path.isdir(d)),
                      os.path.expanduser("~"))
-        self.dosya_sec("PDF seçin", start, "PDF (*.pdf)", lambda path: self.open_pdf_file(path, QPdfDocument))
+        self.dosya_sec(_t("PDF seçin"), start, "PDF (*.pdf)", lambda path: self.open_pdf_file(path, QPdfDocument))
 
     def open_pdf_file(self, path, QPdfDocument):
         doc = QPdfDocument(self)
         doc.load(path)
         n = doc.pageCount()
         if n <= 0:
-            self.toast("Bu PDF açılamadı.")
+            self.toast(_t("Bu PDF açılamadı."))
             return
         if n > 60:
-            self.toast("İlk 60 sayfa açıldı.")
+            self.toast(_t("İlk 60 sayfa açıldı."))
             n = 60
         W, H = self.canvas.width(), self.canvas.height()
         new = []
@@ -1096,39 +1098,39 @@ class Tahta(QWidget):
             self.index += 1
         self.dirty = True
         self.go(self.index)
-        self.toast(f"{n} sayfa açıldı. Üstüne yazabilirsiniz.")
+        self.toast(_t('{0} sayfa açıldı. Üstüne yazabilirsiniz.').format((n)))
 
     overlay = None
 
     def screen_mode(self, back=True):
         pg = self.pages[self.index]
         self.set_background("bos" if pg.bg == "ekran" else "ekran")
-        self.toast("Akıllı tahta" if pg.bg != "ekran" else "Ekrana yazma: ekranın üstüne yazıyorsunuz")
+        self.toast(_t("Akıllı tahta") if pg.bg != "ekran" else _t("Ekrana yazma: ekranın üstüne yazıyorsunuz"))
 
     def save(self):
         os.makedirs(LESSONS, exist_ok=True)
         if not self.file:
-            name = "Ders " + dt.datetime.now().strftime("%Y-%m-%d %H.%M")
+            name = _t("Ders ") + dt.datetime.now().strftime("%Y-%m-%d %H.%M")
             self.file = os.path.join(LESSONS, name + ".tahta")
         base = self.file[:-6]
         try:
             self.write_pdf(base + ".pdf")
             self.write_tahta(self.file)
         except OSError as e:
-            self.toast(f"Kaydedilemedi: {e.strerror or e}")
+            self.toast(_t('Kaydedilemedi: {0}').format((e.strerror or e)))
             return False
         self.dirty = False
         self.saved_rev = self.rev
         self.kurtarma_sil()
-        self.toast(f"Kaydedildi ✓  Tahta Dersleri / {os.path.basename(base)}")
+        self.toast(_t('Kaydedildi ✓  Tahta Dersleri / {0}').format((os.path.basename(base))))
         return True
 
     def write_pdf(self, path):
         w = QPdfWriter(path)
-        w.setTitle("OKULIX Tahta")
-        w.setCreator("OKULIX Tahta")
+        w.setTitle(_t("OKULIX Tahta"))
+        w.setCreator(_t("OKULIX Tahta"))
         cw0, ch0 = max(1, self.canvas.width()), max(1, self.canvas.height())
-        w.setPageLayout(QPageLayout(QPageSize(QSizeF(297, 297 * ch0 / cw0), QPageSize.Unit.Millimeter, "OKULIX Tahta"),
+        w.setPageLayout(QPageLayout(QPageSize(QSizeF(297, 297 * ch0 / cw0), QPageSize.Unit.Millimeter, _t("OKULIX Tahta")),
                                     QPageLayout.Orientation.Portrait, QMarginsF(0, 0, 0, 0)))
         w.setResolution(150)
         p = QPainter(w)
@@ -1182,7 +1184,7 @@ class Tahta(QWidget):
         try:
             os.makedirs(LESSONS, exist_ok=True)
             if not self.file:
-                self.file = os.path.join(LESSONS, "Ders " + dt.datetime.now().strftime("%Y-%m-%d %H.%M") + " (otomatik).tahta")
+                self.file = os.path.join(LESSONS, _t("Ders ") + dt.datetime.now().strftime("%Y-%m-%d %H.%M") + " (otomatik).tahta")
                 self.oto_yeni = True
             if self.file.endswith("(otomatik).tahta"):
                 hedef = self.file
@@ -1204,15 +1206,15 @@ class Tahta(QWidget):
 
     def open_lesson(self):
         if self.dirty:
-            self.sheet("Başka ders açmadan önce tahtadaki çalışma kaydedilsin mi?",
-                       [("Kaydet", lambda: self.save() and self.open_lesson(), True),
-                        ("Kaydetme", self.open_lesson_choose, False), ("Vazgeç", None, False)])
+            self.sheet(_t("Başka ders açmadan önce tahtadaki çalışma kaydedilsin mi?"),
+                       [(_t("Kaydet"), lambda: self.save() and self.open_lesson(), True),
+                        (_t("Kaydetme"), self.open_lesson_choose, False), (_t("Vazgeç"), None, False)])
             return
         self.open_lesson_choose()
 
     def open_lesson_choose(self):
         os.makedirs(LESSONS, exist_ok=True)
-        self.dosya_sec("Kayıtlı ders aç", LESSONS, "OKULIX Tahta (*.tahta)", self.load)
+        self.dosya_sec(_t("Kayıtlı ders aç"), LESSONS, _t("OKULIX Tahta (*.tahta)"), self.load)
 
     def dosya_sec(self, title, start, filt, done):
         d = QFileDialog(self, title, start, filt)
@@ -1235,14 +1237,14 @@ class Tahta(QWidget):
                 pg.items = [scale_item(it, sx, sy) for it in d.get("items", [])] if (sx, sy) != (1, 1) else d.get("items", [])
                 pages.append(pg)
         except (OSError, ValueError, KeyError, TypeError) as e:
-            self.toast(f"Bu ders açılamadı: {e}")
+            self.toast(_t('Bu ders açılamadı: {0}').format((e)))
             return
         self.kurtarma_sil()
         self.pages, self.index, self.file, self.dirty = pages or [Page()], 0, path, False
         self.saved_rev, self.oto_yeni = self.rev, False
         self.canvas.forget()
         self.go(0)
-        self.toast("Ders açıldı. Kaldığınız yerden devam edebilirsiniz.")
+        self.toast(_t("Ders açıldı. Kaldığınız yerden devam edebilirsiniz."))
 
     def sheet(self, text, buttons, top=False):
         self.close_sheet()
@@ -1297,7 +1299,7 @@ class Tahta(QWidget):
         size = 18 + self.pen_w * 4
         ed = QPlainTextEdit()
         ed.setObjectName("yazi")
-        ed.setPlaceholderText("Tahtaya yazılacak metin…")
+        ed.setPlaceholderText(_t("Tahtaya yazılacak metin…"))
         ed.setStyleSheet(f"font-size:{max(18, size)}px; color:{self.color if self.color != '#ffffff' else '#111111'};")
         ed.setFixedHeight(max(120, size * 4))
         v.addWidget(ed)
@@ -1309,10 +1311,10 @@ class Tahta(QWidget):
             self.close_sheet()
             if t.strip():
                 self.canvas.add_text_item(pos, t, color, size)
-        ok = QPushButton("Tahtaya yaz")
+        ok = QPushButton(_t("Tahtaya yaz"))
         ok.setObjectName("sheetgo")
         ok.clicked.connect(yaz)
-        no = QPushButton("Vazgeç")
+        no = QPushButton(_t("Vazgeç"))
         no.setObjectName("sheetbtn")
         no.clicked.connect(self.close_sheet)
         h.addWidget(ok)
@@ -1332,8 +1334,8 @@ class Tahta(QWidget):
         if not self.dirty:
             self.close()
             return
-        self.sheet("Tahtadaki çalışma kaydedilsin mi?",
-                   [("Kaydet", self.kaydet_kapat, True), ("Kaydetme", self.atla_kapat, False), ("Vazgeç", None, False)])
+        self.sheet(_t("Tahtadaki çalışma kaydedilsin mi?"),
+                   [(_t("Kaydet"), self.kaydet_kapat, True), (_t("Kaydetme"), self.atla_kapat, False), (_t("Vazgeç"), None, False)])
 
     def kaydet_kapat(self):
         if self.save():
@@ -1356,7 +1358,7 @@ class Tahta(QWidget):
         try:
             os.makedirs(LESSONS, exist_ok=True)
             if not self.file:
-                self.file = os.path.join(LESSONS, "Ders " + dt.datetime.now().strftime("%Y-%m-%d %H.%M") + " (otomatik).tahta")
+                self.file = os.path.join(LESSONS, _t("Ders ") + dt.datetime.now().strftime("%Y-%m-%d %H.%M") + " (otomatik).tahta")
             self.write_tahta(self.file)
             self.dirty = False
             self.saved_rev = self.rev
@@ -1449,7 +1451,7 @@ QLabel#toast { background: #1d2622; color: white; font-size: 17px; font-weight: 
 
 def main():
     app = QApplication(sys.argv)
-    app.setApplicationName("OKULIX Tahta")
+    app.setApplicationName(_t("OKULIX Tahta"))
     app.setDesktopFileName("okulix-tahta")
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     w = Tahta()
@@ -1493,8 +1495,8 @@ def yarim_ders_sor(w):
     except OSError:
         pass
     saat = dt.datetime.fromtimestamp(os.path.getmtime(son)).strftime("%H:%M")
-    w.sheet(f"Yarım kalan bir dersiniz var ({saat}'de otomatik kaydedildi). Kaldığınız yerden açılsın mı?",
-            [("Dersi aç", lambda: w.load(son), True), ("Boş sayfa", None, False)], top=True)
+    w.sheet(_t("Yarım kalan bir dersiniz var ({0}'de otomatik kaydedildi). Kaldığınız yerden açılsın mı?").format((saat)),
+            [(_t("Dersi aç"), lambda: w.load(son), True), (_t("Boş sayfa"), None, False)], top=True)
 
 
 if __name__ == "__main__":

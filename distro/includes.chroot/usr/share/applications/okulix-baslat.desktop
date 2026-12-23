@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=OKULIX Başlat
+Name=OKULIX Start
 Name[tr]=OKULIX Başlat
-Comment=Uygulamalar
+Comment=Applications
 Comment[tr]=Uygulamalar
 Exec=okulix-baslat
 Icon=/usr/share/okulix/logo.png

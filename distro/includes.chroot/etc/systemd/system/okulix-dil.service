@@ -1,0 +1,11 @@
+[Unit]
+Description=OKULIX: Plasma language and keyboard follow the system language
+After=live-config.service
+Before=display-manager.service sddm.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/okulix/dil-uygula
+
+[Install]
+WantedBy=multi-user.target

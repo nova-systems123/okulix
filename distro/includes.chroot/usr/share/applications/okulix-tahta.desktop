@@ -1,9 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Akıllı Tahta
+Name=Smart Board
 Name[tr]=Akıllı Tahta
-GenericName=OKULIX Tahta
-Comment=Tahtaya yazın, çizin; PDF'in, videonun, her şeyin üstüne çizin; dersi kaydedin
+GenericName=OKULIX Board
+GenericName[tr]=OKULIX Tahta
+Comment=Write and draw on the board; draw on top of PDFs, videos, anything; save the lesson
 Comment[tr]=Tahtaya yazın, çizin; PDF'in, videonun, her şeyin üstüne çizin; dersi kaydedin
 Keywords=tahta;beyaz tahta;kara tahta;çiz;yaz;kalem;ders;whiteboard;openboard;ekrana çiz;ekran;işaretle;
 Exec=okulix-tahta %f
@@ -13,6 +14,7 @@ Categories=Education;Qt;
 Actions=ekran;
 
 [Desktop Action ekran]
-Name=Ekrana çiz (her şeyin üstüne)
+Name=Draw on screen (on top of everything)
+Name[tr]=Ekrana çiz (her şeyin üstüne)
 Exec=okulix-ekrana-ciz
 Icon=okulix-ekrana-ciz

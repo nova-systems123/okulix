@@ -1,0 +1,8 @@
+#!/bin/sh
+# OKULIX: Turkish / English. Plasma's language and keyboard follow the system language at every boot.
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+systemctl enable okulix-dil.service || echo "W: OKULIX dil: enable failed"
+python3 -I -c 'import json; json.load(open("/usr/share/okulix/dil/en.json", encoding="utf-8"))' || echo "W: OKULIX dil: en.json broken"
+exit 0

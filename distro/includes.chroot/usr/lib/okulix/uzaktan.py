@@ -3,6 +3,8 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
 import glob
 import json
 import os
@@ -33,14 +35,14 @@ def ding():
 class Dark(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("OKULIX · Gözler tahtada")
+        self.setWindowTitle(_t("OKULIX · Gözler tahtada"))
         self.setStyleSheet("background: #0b0f0d;")
         lay = QVBoxLayout(self)
         self.lbl = QLabel("")
         self.lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lbl.setWordWrap(True)
         self.lbl.setStyleSheet("color: #e8f1ec; font-size: 64px; font-weight: 800;")
-        hint = QLabel("Öğretmen telefonundan açacak · tahtada iki kez dokunarak da açılır")
+        hint = QLabel(_t("Öğretmen telefonundan açacak · tahtada iki kez dokunarak da açılır"))
         hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         hint.setStyleSheet("color: #46574f; font-size: 18px;")
         lay.addStretch(1)
@@ -49,7 +51,7 @@ class Dark(QWidget):
         lay.addWidget(hint)
 
     def show_msg(self, text):
-        self.lbl.setText(text or "👀  Gözler tahtada")
+        self.lbl.setText(text or _t("👀  Gözler tahtada"))
         self.showFullScreen()
         self.raise_()
 
@@ -61,7 +63,7 @@ class Countdown(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("OKULIX · Sayaç")
+        self.setWindowTitle(_t("OKULIX · Sayaç"))
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowTransparentForInput
                             | Qt.WindowType.WindowDoesNotAcceptFocus | Qt.WindowType.Tool)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
@@ -97,7 +99,7 @@ class Countdown(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         done = self.left == 0
-        text = "Süre doldu!" if done else f"{self.left // 60:02d}:{self.left % 60:02d}"
+        text = _t("Süre doldu!") if done else f"{self.left // 60:02d}:{self.left % 60:02d}"
         w, h = (520 if done else 340), 140
         r = QRectF(self.width() - w - 36, 36, w, h)
         p.setPen(Qt.PenStyle.NoPen)
@@ -111,7 +113,7 @@ class Countdown(QWidget):
 class Message(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("OKULIX · Mesaj")
+        self.setWindowTitle(_t("OKULIX · Mesaj"))
         self.setStyleSheet("background: #f4f7f5;")
         lay = QVBoxLayout(self)
         lay.setContentsMargins(120, 80, 120, 80)
@@ -119,7 +121,7 @@ class Message(QWidget):
         self.lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lbl.setWordWrap(True)
         self.lbl.setStyleSheet("color: #10241c; font-size: 72px; font-weight: 800; background: transparent;")
-        close = QPushButton("Kapat")
+        close = QPushButton(_t("Kapat"))
         close.setStyleSheet(f"background: {GREEN}; color: white; font-size: 24px; font-weight: 700;"
                             "padding: 16px 48px; border-radius: 18px;")
         close.clicked.connect(self.hide)

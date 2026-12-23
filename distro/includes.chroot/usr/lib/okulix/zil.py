@@ -3,6 +3,8 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
 import datetime as dt
 import shutil
 import subprocess
@@ -22,7 +24,7 @@ GREEN = "#0f7a55"
 
 def notify(title, body):
     if shutil.which("notify-send"):
-        subprocess.Popen(["notify-send", "-a", "Zil", "-i", "okulix-okul-saatleri", title, body],
+        subprocess.Popen(["notify-send", "-a", _t("Zil"), "-i", "okulix-okul-saatleri", title, body],
                          start_new_session=True)
 
 
@@ -47,7 +49,7 @@ def badge(text, color):
 class Today(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Ders Programı")
+        self.setWindowTitle(_t("Ders Programı"))
         self.setWindowIcon(QIcon.fromTheme("okulix-okul-saatleri"))
         self.setStyleSheet(f"""QWidget {{ font-size: 20px; }} QLabel#now {{ font-size: 34px; font-weight: 800;
             color: #0b5e42; }} QPushButton {{ min-height: 52px; border-radius: 20px; border: none;
@@ -60,7 +62,7 @@ class Today(QWidget):
         self.table = QLabel()
         self.table.setTextFormat(Qt.TextFormat.RichText)
         v.addWidget(self.table, 1)
-        edit = QPushButton("Saatleri düzenle")
+        edit = QPushButton(_t("Saatleri düzenle"))
         edit.clicked.connect(lambda: subprocess.Popen(["okulix-okul-saatleri"], start_new_session=True))
         v.addWidget(edit)
         self.resize(460, 560)
@@ -71,8 +73,7 @@ class Today(QWidget):
         for i, (a, b) in enumerate(cfg["lessons"], 1):
             cur = st[0] == "ders" and st[1] == i
             style = f"background:{GREEN};color:white;font-weight:700" if cur else ""
-            rows.append(f"<tr style='{style}'><td style='padding:6px 14px'>{i}. ders</td>"
-                        f"<td style='padding:6px 14px'>{a:%H:%M} – {b:%H:%M}</td></tr>")
+            rows.append(_t("<tr style='{0}'><td style='padding:6px 14px'>{1}. ders</td><td style='padding:6px 14px'>{2:%H:%M} – {3:%H:%M}</td></tr>").format((style), (i), (a), (b)))
         self.table.setText("<table cellspacing='0'>" + "".join(rows) + "</table>")
 
 
@@ -83,9 +84,9 @@ class Bell:
         self.tray = QSystemTrayIcon()
         self.window = Today()
         menu = QMenu()
-        a1 = QAction("Ders programını göster", menu)
+        a1 = QAction(_t("Ders programını göster"), menu)
         a1.triggered.connect(self.show_window)
-        a2 = QAction("Okul Saatleri…", menu)
+        a2 = QAction(_t("Okul Saatleri…"), menu)
         a2.triggered.connect(lambda: subprocess.Popen(["okulix-okul-saatleri"], start_new_session=True))
         menu.addAction(a1)
         menu.addAction(a2)
@@ -112,17 +113,17 @@ class Bell:
         kind, n, t = st
         if not cfg["zil_etkin"] or kind in ("tatil", "bitti"):
             self.tray.hide()
-            title = "Bugün ders yok" if kind == "tatil" else "Dersler bitti"
+            title = _t("Bugün ders yok") if kind == "tatil" else _t("Dersler bitti")
         else:
             mins = okulsaat.minutes_until(t, now)
             if kind == "ders":
-                title = f"{n}. ders · {mins} dk kaldı"
+                title = _t('{0}. ders · {1} dk kaldı').format((n), (mins))
                 self.tray.setIcon(badge(str(mins), GREEN))
             elif kind == "teneffus":
-                title = f"Teneffüs · {n}. ders {mins} dk sonra"
+                title = _t('Teneffüs · {0}. ders {1} dk sonra').format((n), (mins))
                 self.tray.setIcon(badge(str(mins), "#d9822b"))
             else:
-                title = f"1. ders {t:%H:%M}'de başlıyor"
+                title = _t("1. ders {0:%H:%M}'de başlıyor").format((t))
                 self.tray.setIcon(badge("☀" if mins > 99 else str(mins), "#56675f"))
             self.tray.setToolTip(title)
             self.tray.show()
@@ -131,14 +132,14 @@ class Bell:
         key = (kind, n)
         if not first and key != self.last and cfg["zil_etkin"]:
             if kind == "ders":
-                notify(f"{n}. ders başladı", f"Bitiş {t:%H:%M}")
+                notify(_t('{0}. ders başladı').format((n)), _t('Bitiş {0:%H:%M}').format((t)))
                 if cfg["ders_modu_otomatik"]:
                     self.ders_modu(True)
             elif self.last and self.last[0] == "ders":
                 if kind == "teneffus":
-                    notify("Teneffüs", f"{n}. ders {t:%H:%M}'de başlıyor")
+                    notify(_t("Teneffüs"), _t("{0}. ders {1:%H:%M}'de başlıyor").format((n), (t)))
                 else:
-                    notify("Dersler bitti", "İyi günler!")
+                    notify(_t("Dersler bitti"), _t("İyi günler!"))
                 if cfg["ders_modu_otomatik"]:
                     self.ders_modu(False)
         self.last = key
@@ -146,7 +147,7 @@ class Bell:
 
 def main():
     app = QApplication(sys.argv); okulixtema.uygula(app)
-    app.setApplicationName("Zil")
+    app.setApplicationName(_t("Zil"))
     app.setDesktopFileName("okulix-zil")
     app.setQuitOnLastWindowClosed(False)
     if not QSystemTrayIcon.isSystemTrayAvailable():

@@ -3,14 +3,16 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
 import sys
 
 from PyQt6.QtCore import QPointF, Qt, QTimer
 from PyQt6.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QApplication, QButtonGroup, QFrame, QHBoxLayout, QPushButton, QWidget
 
-COLORS = [("Siyah", "#111111"), ("Kırmızı", "#e53935"), ("Mavi", "#1e63d6"),
-          ("Yeşil", "#1b9e4b"), ("Beyaz", "#ffffff")]
+COLORS = [(_t("Siyah"), "#111111"), (_t("Kırmızı"), "#e53935"), (_t("Mavi"), "#1e63d6"),
+          (_t("Yeşil"), "#1b9e4b"), (_t("Beyaz"), "#ffffff")]
 
 
 class Stroke:
@@ -23,7 +25,7 @@ class Overlay(QWidget):
     def __init__(self, board=None):
         super().__init__()
         self.board = board
-        self.setWindowTitle("Akıllı Tahta · Ekrana çiz")
+        self.setWindowTitle(_t("Akıllı Tahta · Ekrana çiz"))
         self.setWindowIcon(QIcon.fromTheme("okulix-tahta"))
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
@@ -51,25 +53,25 @@ class Overlay(QWidget):
             row.addWidget(b)
             if col == self.color:
                 b.setChecked(True)
-        for label, mode in (("Fosforlu", "marker"), ("Silgi", "erase")):
+        for label, mode in ((_t("Fosforlu"), "marker"), (_t("Silgi"), "erase")):
             b = QPushButton(label)
             b.setCheckable(True)
             b.clicked.connect(lambda _=False, m=mode: self.set_tool(m))
             group.addButton(b)
             row.addWidget(b)
-        self.thick = QPushButton("Kalın")
+        self.thick = QPushButton(_t("Kalın"))
         self.thick.setCheckable(True)
         self.thick.toggled.connect(lambda on: setattr(self, "pen_w", 14 if on else 6))
         row.addWidget(self.thick)
-        for label, fn in (("Geri al", self.undo), ("Temizle", self.clear)):
+        for label, fn in ((_t("Geri al"), self.undo), (_t("Temizle"), self.clear)):
             b = QPushButton(label)
             b.clicked.connect(fn)
             row.addWidget(b)
-        tb = QPushButton("Tahtaya dön")
-        tb.setToolTip("Çizimleri silmeden beyaz tahtaya geçer")
+        tb = QPushButton(_t("Tahtaya dön"))
+        tb.setToolTip(_t("Çizimleri silmeden beyaz tahtaya geçer"))
         tb.clicked.connect(self.to_board)
         row.addWidget(tb)
-        done = QPushButton("Bitir")
+        done = QPushButton(_t("Bitir"))
         done.setObjectName("done")
         done.clicked.connect(self.close)
         row.addWidget(done)

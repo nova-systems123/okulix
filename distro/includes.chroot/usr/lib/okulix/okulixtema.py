@@ -2,6 +2,8 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
 import json
 import os
 import re
@@ -11,11 +13,11 @@ from PyQt6.QtWidgets import QApplication, QGraphicsDropShadowEffect, QWidget
 
 GORUNUM_CONF = os.environ.get("OKULIX_GORUNUM_DENEME", "/etc/okulix/gorunum.conf")
 RENKLER = {
-    "yesil": ("Yeşil", (15, 122, 85)),
-    "mavi": ("Mavi", (31, 103, 171)),
-    "mor": ("Mor", (106, 76, 166)),
-    "turuncu": ("Turuncu", (184, 90, 20)),
-    "visne": ("Vişne", (176, 48, 82)),
+    "yesil": (_t("Yeşil"), (15, 122, 85)),
+    "mavi": (_t("Mavi"), (31, 103, 171)),
+    "mor": (_t("Mor"), (106, 76, 166)),
+    "turuncu": (_t("Turuncu"), (184, 90, 20)),
+    "visne": (_t("Vişne"), (176, 48, 82)),
 }
 
 

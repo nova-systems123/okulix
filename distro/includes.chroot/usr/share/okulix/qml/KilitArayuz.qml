@@ -36,9 +36,14 @@ Item {
     property real klavye: 0
     readonly property bool kurulum: girisEkrani && durum.kurulum === true
     readonly property var gecis: durum.gecis || null
-    readonly property var gunler: ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"]
-    readonly property var aylar: ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos",
-                                  "Eylül", "Ekim", "Kasım", "Aralık"]
+    readonly property bool en: durum.dil !== undefined ? durum.dil === "en" : Qt.locale().name.indexOf("en") === 0
+    readonly property var enMetin: ({"Telefonum yok": "I have no phone", "Ana şifreyi tam yazın (ör. K7QM-4XPA-…).": "Type the whole master password (e.g. K7QM-4XPA-…).", "Ana şifre yanlış.": "Wrong master password.", "Yönetici şifresi yanlış.": "Wrong administrator password.", "PIN yanlış. Tekrar deneyin.": "Wrong PIN. Try again.", "Bekleyin…": "Please wait…", "Yanıt gelmedi. Lütfen tekrar deneyin.": "No answer. Please try again.", "Kurulum gerekli": "Setup needed", "Bu tahta henüz ayarlanmadı. Okul bilgilerini ayarlamak için yönetici olarak giriş yapın.": "This board isn't set up yet. Sign in as administrator to enter the school details.", "Yönetici girişi": "Administrator sign-in", "QR kod hazırlanıyor…": "Preparing the QR code…", "Telefonun kamerasıyla okutun": "Scan with your phone's camera", "Telefonum yok · PIN ile gir": "I have no phone · sign in with PIN", "Öğretmen girişi": "Teacher sign-in", "Kilidi aç": "Unlock", "PIN'inizi veya uygulamadaki 6 haneli kodu girin": "Enter your PIN or the 6-digit code from the app", "Açılıyor…": "Opening…", "PIN'imi unuttum": "I forgot my PIN", "Hesabınız açılırken verilen ana şifreyi yazın. Tahta sizi tanır, oturumunuzu açar ve yeni PIN'inizi gösterir.": "Type the master password you got when your account was created. The board recognises you, opens your session and shows your new PIN.", "Ana şifre (ör. K7QM-4XPA-…)": "Master password (e.g. K7QM-4XPA-…)", "Yönetici şifresi": "Administrator password", "Yeni PIN al": "Get a new PIN", "Giriş yap": "Sign in", "‹ Geri": "‹ Back", "Yönetici": "Administrator", "Yönetici oturumu hâlâ açık.": "The administrator session is still open.", " adlı öğretmenin oturumu hâlâ açık.": "'s session is still open.", "Kapatıp ": "Close it and open it for ", " için açmak ister misiniz? Açık programlar kapanacak; ": "? Open programs will close; ", "Akıllı Tahta'daki ders otomatik kaydedilir.": "the lesson in Smart Board is saved automatically.", "Evet, kapat ve aç": "Yes, close and open", "Vazgeç": "Cancel", "⏱  Sayaç": "⏱  Timer", "Kronometre": "Stopwatch", "Sınav süresi": "Exam time", "Süre doldu": "Time's up", "Duraklat": "Pause", "Başlat": "Start", "Sıfırla": "Reset", "Kapat": "Close", "OKULIX Kilit hizmeti yanıt vermiyor — yönetici girişi çalışır.": "The OKULIX Lock service isn't responding — administrator sign-in still works.", "Tahta kimliği: ": "Board ID: "})
+    function t(s) { return (en && enMetin[s] !== undefined) ? enMetin[s] : s; }
+    readonly property var gunler: en ? ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+                                     : ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"]
+    readonly property var aylar: en ? ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+                                    : ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos",
+                                       "Eylül", "Ekim", "Kasım", "Aralık"]
     readonly property string sep: "\u001f"
 
     function linuxAdi(user) { return "o-" + user.replace(/[._]/g, "-"); }
@@ -79,7 +84,7 @@ Item {
     Timer { id: gonderPin; interval: 160; onTriggered: root.gonder("pin", "", "okx1" + root.sep + "!pin" + root.sep + root.pin) }
     function submitAna() {
         var m = anaKod.text.replace(/[\s_-]/g, "");
-        if (m.length < 8) { hata = "Ana şifreyi tam yazın (ör. K7QM-4XPA-…)."; anaKod.forceActiveFocus(); return; }
+        if (m.length < 8) { hata = root.t("Ana şifreyi tam yazın (ör. K7QM-4XPA-…)."); anaKod.forceActiveFocus(); return; }
         gonder("ana", "", "okx1" + sep + "!ana" + sep + anaKod.text);
     }
     function submitAdmin() {
@@ -103,15 +108,15 @@ Item {
         onTriggered: {
             if (root.gecis) { root.mod = "qr"; root.temizle(); return; }
             if (root.durum.aciliyor && mesaj === "") { root.busy = true; root.pin = ""; return; }
-            root.hata = mesaj !== "" ? mesaj : (root.mod === "ana" ? "Ana şifre yanlış."
-                                              : root.mod === "yonetici" ? "Yönetici şifresi yanlış."
-                                              : "PIN yanlış. Tekrar deneyin.");
+            root.hata = mesaj !== "" ? mesaj : (root.mod === "ana" ? root.t("Ana şifre yanlış.")
+                                              : root.mod === "yonetici" ? root.t("Yönetici şifresi yanlış.")
+                                              : root.t("PIN yanlış. Tekrar deneyin."));
             root.pin = ""; adminField.text = ""; anaKod.text = "";
             shake.start();
         }
     }
     Timer { interval: 15000; running: root.busy
-            onTriggered: { root.zamanAsimi(); root.basarisiz("Yanıt gelmedi. Lütfen tekrar deneyin."); } }
+            onTriggered: { root.zamanAsimi(); root.basarisiz(root.t("Yanıt gelmedi. Lütfen tekrar deneyin.")); } }
     Timer { interval: 2000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.poll() }
     Timer { interval: 1000; running: true; repeat: true; onTriggered: root.now = new Date() }
     Timer { interval: 90000; running: root.mod !== "qr" && !root.busy
@@ -218,11 +223,11 @@ Item {
             width: parent.width - 56 * root.u
             spacing: 13 * root.u
 
-            Text { visible: root.kurulum && root.mod === "qr"; text: "Kurulum gerekli"; color: "white"
+            Text { visible: root.kurulum && root.mod === "qr"; text: root.t("Kurulum gerekli"); color: "white"
                    font.family: "Noto Sans"; font.pixelSize: 26 * root.u; font.weight: Font.ExtraBold }
             Etiket { visible: root.kurulum && root.mod === "qr"
-                     text: "Bu tahta henüz ayarlanmadı. Okul bilgilerini ayarlamak için yönetici olarak giriş yapın." }
-            Dugme { visible: root.kurulum && root.mod === "qr"; ana: true; text: "Yönetici girişi"
+                     text: root.t("Bu tahta henüz ayarlanmadı. Okul bilgilerini ayarlamak için yönetici olarak giriş yapın.") }
+            Dugme { visible: root.kurulum && root.mod === "qr"; ana: true; text: root.t("Yönetici girişi")
                     onClicked: { root.mod = "yonetici"; root.hata = ""; adminField.forceActiveFocus(); } }
 
             Rectangle {
@@ -234,19 +239,19 @@ Item {
                         source: root.qrV > 0 ? "file:///run/okulix-kilit/qr.png?v=" + root.qrV : ""
                         fillMode: Image.PreserveAspectFit }
                 Text { anchors.centerIn: parent; width: parent.width - 30 * root.u; visible: qr.status !== Image.Ready
-                       horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: "QR kod hazırlanıyor…"
+                       horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; text: root.t("QR kod hazırlanıyor…")
                        color: "#555"; font.family: "Noto Sans"; font.pixelSize: 17 * root.u }
             }
             Text { visible: root.mod === "qr" && !root.kurulum; Layout.fillWidth: true
                    horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
-                   text: "Telefonun kamerasıyla okutun"; color: "white"
+                   text: root.t("Telefonun kamerasıyla okutun"); color: "white"
                    font.family: "Noto Sans"; font.pixelSize: 19 * root.u; font.weight: Font.Bold }
-            Dugme { visible: root.mod === "qr" && !root.kurulum; text: "Telefonum yok · PIN ile gir"
+            Dugme { visible: root.mod === "qr" && !root.kurulum; text: root.t("Telefonum yok · PIN ile gir")
                     onClicked: { root.mod = "form"; root.hata = ""; root.pin = ""; pinPad.forceActiveFocus(); } }
 
-            Text { visible: root.mod === "form"; text: root.girisEkrani ? "Öğretmen girişi" : "Kilidi aç"; color: "white"
+            Text { visible: root.mod === "form"; text: root.girisEkrani ? root.t("Öğretmen girişi") : root.t("Kilidi aç"); color: "white"
                    font.family: "Noto Sans"; font.pixelSize: 24 * root.u; font.weight: Font.ExtraBold }
-            Etiket { visible: root.mod === "form"; text: "PIN'inizi veya uygulamadaki 6 haneli kodu girin" }
+            Etiket { visible: root.mod === "form"; text: root.t("PIN'inizi veya uygulamadaki 6 haneli kodu girin") }
             Row {
                 id: noktalar
                 visible: root.mod === "form"
@@ -296,19 +301,19 @@ Item {
             }
             Etiket { visible: root.mod === "form" && (root.busy || failTimer.running || root.durum.bekle === true)
                      horizontalAlignment: Text.AlignHCenter; opacity: 0.8
-                     text: root.durum.aciliyor ? "Açılıyor…" : "Bekleyin…" }
+                     text: root.durum.aciliyor ? root.t("Açılıyor…") : root.t("Bekleyin…") }
 
-            Text { visible: root.mod === "ana"; text: "PIN'imi unuttum"; color: "white"
+            Text { visible: root.mod === "ana"; text: root.t("PIN'imi unuttum"); color: "white"
                    font.family: "Noto Sans"; font.pixelSize: 24 * root.u; font.weight: Font.ExtraBold }
             Etiket { visible: root.mod === "ana"; opacity: 0.7
-                     text: "Hesabınız açılırken verilen ana şifreyi yazın. Tahta sizi tanır, oturumunuzu açar ve yeni PIN'inizi gösterir." }
-            Alan { id: anaKod; visible: root.mod === "ana"; placeholderText: "Ana şifre (ör. K7QM-4XPA-…)"
+                     text: root.t("Hesabınız açılırken verilen ana şifreyi yazın. Tahta sizi tanır, oturumunuzu açar ve yeni PIN'inizi gösterir.") }
+            Alan { id: anaKod; visible: root.mod === "ana"; placeholderText: root.t("Ana şifre (ör. K7QM-4XPA-…)")
                    inputMethodHints: Qt.ImhUppercaseOnly | Qt.ImhNoPredictiveText
                    onAccepted: root.submitAna() }
 
-            Text { visible: root.mod === "yonetici"; text: "Yönetici girişi"; color: "white"
+            Text { visible: root.mod === "yonetici"; text: root.t("Yönetici girişi"); color: "white"
                    font.family: "Noto Sans"; font.pixelSize: 24 * root.u; font.weight: Font.ExtraBold }
-            Etiket { visible: root.mod === "yonetici"; text: "Yönetici şifresi" }
+            Etiket { visible: root.mod === "yonetici"; text: root.t("Yönetici şifresi") }
             Alan { id: adminField; visible: root.mod === "yonetici"; echoMode: TextInput.Password
                    inputMethodHints: Qt.ImhSensitiveData | Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
                    onAccepted: root.submitAdmin() }
@@ -320,20 +325,20 @@ Item {
                 Layout.fillWidth: true; spacing: 10 * root.u
                 Dugme {
                     ana: true
-                    text: root.busy || failTimer.running || root.durum.bekle ? "Bekleyin…"
-                          : root.mod === "ana" ? "Yeni PIN al" : (root.girisEkrani ? "Giriş yap" : "Kilidi aç")
+                    text: root.busy || failTimer.running || root.durum.bekle ? root.t("Bekleyin…")
+                          : root.mod === "ana" ? root.t("Yeni PIN al") : (root.girisEkrani ? root.t("Giriş yap") : root.t("Kilidi aç"))
                     enabled: !root.busy && !failTimer.running && !root.durum.bekle
                     onClicked: root.mod === "ana" ? root.submitAna() : root.submitAdmin()
                 }
-                Dugme { Layout.fillWidth: false; Layout.preferredWidth: 90 * root.u; text: "‹ Geri"
+                Dugme { Layout.fillWidth: false; Layout.preferredWidth: 90 * root.u; text: root.t("‹ Geri")
                         onClicked: { root.mod = "qr"; root.temizle(); root.hata = ""; } }
             }
             RowLayout {
                 visible: root.mod === "form"
                 Layout.fillWidth: true
-                Baglanti { text: "PIN'imi unuttum"; onTik: { root.mod = "ana"; root.hata = ""; root.pin = ""; anaKod.forceActiveFocus(); } }
+                Baglanti { text: root.t("PIN'imi unuttum"); onTik: { root.mod = "ana"; root.hata = ""; root.pin = ""; anaKod.forceActiveFocus(); } }
                 Item { Layout.fillWidth: true }
-                Baglanti { text: "Yönetici"; onTik: { root.mod = "yonetici"; root.hata = ""; adminField.forceActiveFocus(); } }
+                Baglanti { text: root.t("Yönetici"); onTik: { root.mod = "yonetici"; root.hata = ""; adminField.forceActiveFocus(); } }
             }
         }
     }
@@ -351,20 +356,20 @@ Item {
             width: parent.width - 60 * root.u
             spacing: 16 * root.u
             Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: "#10241c"
-                   text: root.gecis ? (root.gecis.sahip === "Yönetici" ? "Yönetici oturumu hâlâ açık."
-                                                                      : root.gecis.sahip + " adlı öğretmenin oturumu hâlâ açık.") : ""
+                   text: root.gecis ? (root.gecis.sahip === root.t("Yönetici") ? root.t("Yönetici oturumu hâlâ açık.")
+                                                                      : root.gecis.sahip + root.t(" adlı öğretmenin oturumu hâlâ açık.")) : ""
                    font.family: "Noto Sans"; font.pixelSize: 25 * root.u; font.weight: Font.ExtraBold }
             Text { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: "#3a4a43"
-                   text: root.gecis ? ("Kapatıp " + root.gecis.ad + " için açmak ister misiniz? Açık programlar kapanacak; "
-                                       + "Akıllı Tahta'daki ders otomatik kaydedilir.") : ""
+                   text: root.gecis ? (root.t("Kapatıp ") + root.gecis.ad + root.t(" için açmak ister misiniz? Açık programlar kapanacak; ")
+                                       + root.t("Akıllı Tahta'daki ders otomatik kaydedilir.")) : ""
                    font.family: "Noto Sans"; font.pixelSize: 18 * root.u }
             RowLayout {
                 Layout.fillWidth: true; spacing: 12 * root.u
-                Dugme { ana: true; text: "Evet, kapat ve aç"
+                Dugme { ana: true; text: root.t("Evet, kapat ve aç")
                         onClicked: root.gonder("gec", "", "okx1" + root.sep + "!gec" + root.sep + root.gecis.id) }
                 Button {
                     id: vaz
-                    Layout.fillWidth: true; Layout.preferredHeight: 52 * root.u; text: "Vazgeç"
+                    Layout.fillWidth: true; Layout.preferredHeight: 52 * root.u; text: root.t("Vazgeç")
                     font.family: "Noto Sans"; font.pixelSize: 18 * root.u; font.weight: Font.Bold
                     background: Rectangle { radius: 14 * root.u; color: vaz.down ? "#dfe6e2" : "#f4f7f5"; border.color: "#c9d3ce" }
                     contentItem: Text { text: vaz.text; font: vaz.font; color: "#10241c"
@@ -403,7 +408,7 @@ Item {
         anchors.right: parent.right; anchors.rightMargin: 22 * root.u
         width: sayacT.implicitWidth + 36 * root.u; height: (root.buzlu ? 40 : 44) * root.u; radius: height / 2
         color: sayacMa.pressed ? "#40ffffff" : "#1fffffff"; border.color: "#40ffffff"; border.width: 1
-        Text { id: sayacT; anchors.centerIn: parent; text: "⏱  Sayaç"; color: "white"
+        Text { id: sayacT; anchors.centerIn: parent; text: root.t("⏱  Sayaç"); color: "white"
                font.family: "Noto Sans"; font.pixelSize: 17 * root.u; font.weight: Font.Bold }
         MouseArea { id: sayacMa; anchors.fill: parent; onClicked: sayac.visible = true }
     }
@@ -436,7 +441,7 @@ Item {
             anchors.top: parent.top; anchors.topMargin: 40 * root.u; anchors.horizontalCenter: parent.horizontalCenter
             spacing: 10 * root.u
             Repeater {
-                model: [{ t: "Kronometre", s: false }, { t: "Sınav süresi", s: true }]
+                model: [{ t: root.t("Kronometre"), s: false }, { t: root.t("Sınav süresi"), s: true }]
                 Rectangle {
                     required property var modelData
                     width: 220 * root.u; height: 54 * root.u; radius: height / 2
@@ -458,7 +463,7 @@ Item {
         Text {
             anchors.top: buyuk.bottom; anchors.horizontalCenter: parent.horizontalCenter
             visible: sayac.sinav && sayac.kalan === 0
-            text: "Süre doldu"; color: "#ef6f6c"; font.family: "Noto Sans"; font.pixelSize: 40 * root.u; font.weight: Font.Bold
+            text: root.t("Süre doldu"); color: "#ef6f6c"; font.family: "Noto Sans"; font.pixelSize: 40 * root.u; font.weight: Font.Bold
         }
         Row {
             visible: sayac.sinav && !sayac.calisiyor && sayac.kalan === sayac.hedef
@@ -487,8 +492,8 @@ Item {
                     color: modelData === "bas" ? "#0f7a55" : "#26ffffff"
                     Text {
                         anchors.centerIn: parent; color: "white"; font.family: "Noto Sans"; font.pixelSize: 21 * root.u; font.weight: Font.Bold
-                        text: parent.modelData === "bas" ? (sayac.calisiyor ? "Duraklat" : "Başlat")
-                              : (parent.modelData === "sifir" ? "Sıfırla" : "Kapat")
+                        text: parent.modelData === "bas" ? (sayac.calisiyor ? root.t("Duraklat") : root.t("Başlat"))
+                              : (parent.modelData === "sifir" ? root.t("Sıfırla") : root.t("Kapat"))
                     }
                     MouseArea {
                         anchors.fill: parent
@@ -525,7 +530,7 @@ Item {
     Text {
         anchors.bottom: parent.bottom; anchors.bottomMargin: 16 * root.u
         anchors.horizontalCenter: parent.horizontalCenter
-        text: root.durum.mod === undefined ? "OKULIX Kilit hizmeti yanıt vermiyor — yönetici girişi çalışır."
+        text: root.durum.mod === undefined ? root.t("OKULIX Kilit hizmeti yanıt vermiyor — yönetici girişi çalışır.")
                                            : ""
         color: "white"; opacity: 0.7; font.family: "Noto Sans"; font.pixelSize: 15 * root.u
     }
@@ -533,7 +538,7 @@ Item {
         visible: (root.durum.tahta || "") !== ""
         anchors.bottom: parent.bottom; anchors.bottomMargin: 16 * root.u
         anchors.right: parent.right; anchors.rightMargin: 22 * root.u
-        text: "Tahta kimliği: " + (root.durum.tahta || "")
+        text: root.t("Tahta kimliği: ") + (root.durum.tahta || "")
         color: "white"; opacity: 0.45; font.family: "Noto Sans Mono"; font.pixelSize: 13 * root.u
     }
 }

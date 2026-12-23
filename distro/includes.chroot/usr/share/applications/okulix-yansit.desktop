@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Ekranı Yansıt
-Comment=Telefon veya tabletin ekranını tahtada gösterir (AirPlay)
+Name=Screen Mirroring
+Name[tr]=Ekranı Yansıt
+Comment=Shows a phone or tablet screen on the board (AirPlay)
+Comment[tr]=Telefon veya tabletin ekranını tahtada gösterir (AirPlay)
 Exec=/usr/lib/okulix/yansit.py
 Icon=okulix-yansit
 Terminal=false

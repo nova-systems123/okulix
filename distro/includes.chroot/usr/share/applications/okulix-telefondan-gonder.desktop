@@ -1,9 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Telefondan Gönder
+Name=Send from Phone
 Name[tr]=Telefondan Gönder
-GenericName=Telefondan tahtaya dosya
-Comment=Telefonunuzdaki fotoğraf ve belgeleri kablosuz olarak tahtaya gönderin
+GenericName=Files from phone to board
+GenericName[tr]=Telefondan tahtaya dosya
+Comment=Send photos and documents from your phone to the board wirelessly
 Comment[tr]=Telefonunuzdaki fotoğraf ve belgeleri kablosuz olarak tahtaya gönderin
 Keywords=telefon;fotoğraf;gönder;qr;aktar;dosya;wifi;
 Exec=okulix-telefondan-gonder

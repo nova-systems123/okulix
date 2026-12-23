@@ -1,9 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Windows Programı
+Name=Windows Program
 Name[tr]=Windows Programı
-GenericName=Windows programlarını açar (Wine)
-Comment=.exe ve .msi dosyalarını OKULIX'te açar
+GenericName=Opens Windows programs (Wine)
+GenericName[tr]=Windows programlarını açar (Wine)
+Comment=Opens .exe and .msi files in OKULIX
 Comment[tr]=.exe ve .msi dosyalarını OKULIX'te açar
 Exec=okulix-windows %f
 Icon=wine

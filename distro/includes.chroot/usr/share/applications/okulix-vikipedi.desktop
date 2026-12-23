@@ -1,9 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=İnternetsiz Vikipedi
+Name=Offline Wikipedia
 Name[tr]=İnternetsiz Vikipedi
-GenericName=Çevrimdışı ansiklopedi
-Comment=Türkçe Vikipedi, internet olmadan da çalışır
+GenericName=Offline encyclopedia
+GenericName[tr]=Çevrimdışı ansiklopedi
+Comment=Wikipedia that works without internet
 Comment[tr]=Türkçe Vikipedi, internet olmadan da çalışır
 Keywords=vikipedi;wikipedia;ansiklopedi;internetsiz;çevrimdışı;offline;kiwix;araştırma;ödev;
 Exec=okulix-vikipedi
@@ -12,5 +13,6 @@ Categories=Education;Qt;
 Actions=indir;
 
 [Desktop Action indir]
-Name=Vikipedi'yi indir / güncelle
+Name=Download / update Wikipedia
+Name[tr]=Vikipedi'yi indir / güncelle
 Exec=okulix-vikipedi --indir

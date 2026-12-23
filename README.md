@@ -1,7 +1,7 @@
 # OKULIX
 
-**A free Linux system for smart boards in Turkish schools.**
-*Türk okullarındaki akıllı tahtalar için ücretsiz Linux sistemi.*
+**A free, open-source operating system for classroom smart boards — in Turkish and English.**
+*Okullardaki akıllı tahtalar için ücretsiz, açık kaynak işletim sistemi.*
 
 Current release: **1.0 “Clair de lune”** · Debian 13 (trixie) · KDE Plasma 6
 
@@ -9,12 +9,13 @@ Current release: **1.0 “Clair de lune”** · Debian 13 (trixie) · KDE Plasma
 
 ## Features
 
-- **Kilit** — the board stays locked between lessons. Teachers unlock it by scanning a QR code with the OKULIX Öğretmen app, or with a 6-digit PIN. Everything runs on the local network; no cloud account, no teacher data leaves the school.
-- **Akıllı Tahta** — opens see-through over whatever is on the screen so you can write on a PDF, video or web page; one button turns it into a whiteboard (blank, lined, grid, chalkboard). Pages, shapes, text, images, PDF export, automatic saving.
-- **Telefondan Gönder** — send photos and files from a phone to the board over the local network, by scanning a QR code.
-- **İnternetsiz Vikipedi** — Turkish Wikipedia that works without internet.
-- **OKULIX Kur** — a simple installer: erase the disk, or install next to Windows.
-- Touch-first desktop, Turkish everywhere, fast shutdown, 30-second power-button countdown, Windows programs through Wine.
+- **Lock** — the board stays locked between lessons. Teachers unlock it by scanning a QR code with the OKULIX Teacher app, or with a 6-digit PIN. Everything runs on the local network; no cloud account, no teacher data leaves the school.
+- **Smart Board** — opens see-through over whatever is on the screen so you can write on a PDF, video or web page; one button turns it into a whiteboard (blank, lined, grid, chalkboard). Pages, shapes, text, images, PDF export, automatic saving.
+- **Send from Phone** — send photos and files from a phone to the board over the local network, by scanning a QR code.
+- **Offline Wikipedia** — download Wikipedia once (Turkish or English), then use it without internet.
+- **Installer** — a simple installer: erase the disk, or install next to Windows.
+- **Turkish and English** — choose “OKULIX - English” in the boot menu or the English button in the installer; the whole system follows: apps, lock screen, teacher web page and school panel.
+- Touch-first desktop, fast shutdown, 30-second power-button countdown, Windows programs through Wine.
 
 ![Tahta](docs/screenshots/tahta.png)
 

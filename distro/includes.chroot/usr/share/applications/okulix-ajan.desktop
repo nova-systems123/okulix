@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=OKULIX okul paneli ajanı
-Comment=Okul panelinin tahtanın ekranını görmesi ve kontrol etmesi için
+Name=OKULIX school panel agent
+Name[tr]=OKULIX okul paneli ajanı
+Comment=Lets the school panel see and control the board's screen
+Comment[tr]=Okul panelinin tahtanın ekranını görmesi ve kontrol etmesi için
 Exec=/usr/lib/okulix/okulix-dokun /usr/lib/okulix/okulix-ajan.py
 NoDisplay=true
 # KWin gives screenshots only to programs listed like this. The agent runs as its own copy of python

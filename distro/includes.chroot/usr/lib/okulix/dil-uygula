@@ -1,0 +1,53 @@
+#!/usr/bin/python3 -I
+# OKULIX: make Plasma's language and keyboard follow the system (/etc/default/locale, /etc/default/keyboard).
+# Copyright (C) 2026 Rüzgar Cengiz
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+import glob
+import os
+import pwd
+import sys
+
+root = sys.argv[1] if len(sys.argv) > 1 else "/"
+
+
+def oku(path, key):
+    try:
+        with open(os.path.join(root, path.lstrip("/")), encoding="utf-8") as f:
+            for line in f:
+                k, _, v = line.strip().partition("=")
+                if k == key:
+                    return v.strip().strip('"')
+    except OSError:
+        pass
+    return ""
+
+
+lang = oku("/etc/default/locale", "LANG") or "tr_TR.UTF-8"
+kb = oku("/etc/default/keyboard", "XKBLAYOUT") or "tr"
+lc = "en_US.UTF-8" if lang.startswith("en") else "tr_TR.UTF-8"
+localerc = "[Formats]\n" + "".join(f"{k}={lc}\n" for k in ("LANG", "LC_ADDRESS", "LC_MEASUREMENT", "LC_MONETARY", "LC_NAME",
+                                                            "LC_NUMERIC", "LC_PAPER", "LC_TELEPHONE", "LC_TIME")) \
+           + "\n[Translations]\nLANGUAGE=" + ("en_US" if lc.startswith("en") else "tr") + "\n"
+kxkbrc = f"[Layout]\nLayoutList={kb}\nUse=true\n"
+
+
+def yaz(cfg, uid=None, gid=None):
+    os.makedirs(cfg, exist_ok=True)
+    for name, text in (("plasma-localerc", localerc), ("kxkbrc", kxkbrc)):
+        p = os.path.join(cfg, name)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(text)
+        if uid is not None:
+            os.chown(p, uid, gid)
+
+
+yaz(os.path.join(root, "etc/skel/.config"))
+if root == "/" and os.path.isdir("/run/live/medium"):
+    for home in glob.glob("/home/*"):
+        try:
+            st = os.stat(home)
+            pwd.getpwuid(st.st_uid)
+        except (OSError, KeyError):
+            continue
+        yaz(os.path.join(home, ".config"), st.st_uid, st.st_gid)

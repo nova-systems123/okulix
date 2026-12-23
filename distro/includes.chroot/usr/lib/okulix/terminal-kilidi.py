@@ -3,6 +3,8 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
 import hashlib
 import hmac
 import os
@@ -95,7 +97,7 @@ def main():
     class Lock(QDialog):
         def __init__(self):
             super().__init__()
-            self.setWindowTitle("OKULIX Terminal Kilidi")
+            self.setWindowTitle(_t("OKULIX Terminal Kilidi"))
             self.setWindowIcon(QIcon.fromTheme("system-lock-screen"))
             self.setMinimumWidth(560)
             self.fails = 0
@@ -109,7 +111,7 @@ def main():
                 logo.setPixmap(pm.scaled(64, 64, Qt.AspectRatioMode.KeepAspectRatio,
                                          Qt.TransformationMode.SmoothTransformation))
             top.addWidget(logo)
-            self.title = QLabel("OKULIX Terminal Kilidi")
+            self.title = QLabel(_t("OKULIX Terminal Kilidi"))
             self.title.setObjectName("title")
             top.addWidget(self.title, 1)
             lay.addLayout(top)
@@ -121,7 +123,7 @@ def main():
             self.pw1.setEchoMode(QLineEdit.EchoMode.Password)
             self.pw2 = QLineEdit()
             self.pw2.setEchoMode(QLineEdit.EchoMode.Password)
-            self.pw2.setPlaceholderText("Yeni şifre (tekrar)")
+            self.pw2.setPlaceholderText(_t("Yeni şifre (tekrar)"))
             lay.addWidget(self.pw1)
             lay.addWidget(self.pw2)
             self.err = QLabel()
@@ -129,7 +131,7 @@ def main():
             self.err.setWordWrap(True)
             lay.addWidget(self.err)
             row = QHBoxLayout()
-            cancel = QPushButton("İptal")
+            cancel = QPushButton(_t("İptal"))
             cancel.clicked.connect(self.reject)
             self.ok = QPushButton()
             self.ok.setObjectName("main")
@@ -140,10 +142,10 @@ def main():
             row.addWidget(self.ok)
             lay.addLayout(row)
             links = QHBoxLayout()
-            self.change = QPushButton("Şifreyi değiştir")
+            self.change = QPushButton(_t("Şifreyi değiştir"))
             self.change.setObjectName("link")
             self.change.clicked.connect(lambda: self.set_mode("change"))
-            self.forgot = QPushButton("Şifremi unuttum")
+            self.forgot = QPushButton(_t("Şifremi unuttum"))
             self.forgot.setObjectName("link")
             self.forgot.clicked.connect(self.reset)
             links.addWidget(self.change)
@@ -164,20 +166,20 @@ def main():
             self.change.setVisible(mode == "unlock")
             self.forgot.setVisible(mode == "unlock")
             if mode == "unlock":
-                self.msg.setText("Terminal kilitli. Açmak için terminal şifresini girin.")
-                self.pw1.setPlaceholderText("Terminal şifresi")
-                self.ok.setText("Kilidi aç")
+                self.msg.setText(_t("Terminal kilitli. Açmak için terminal şifresini girin."))
+                self.pw1.setPlaceholderText(_t("Terminal şifresi"))
+                self.ok.setText(_t("Kilidi aç"))
             elif mode == "setup":
-                self.msg.setText("Bu bilgisayarda henüz terminal şifresi yok. Öğrencilerin bilmediği, "
+                self.msg.setText(_t("Bu bilgisayarda henüz terminal şifresi yok. Öğrencilerin bilmediği, "
                                  "giriş şifrenizden <b>farklı</b> bir şifre belirleyin. "
-                                 "Kaydederken yönetici şifresi sorulacak.")
-                self.pw1.setPlaceholderText("Yeni terminal şifresi")
-                self.ok.setText("Kaydet ve aç")
+                                 "Kaydederken yönetici şifresi sorulacak."))
+                self.pw1.setPlaceholderText(_t("Yeni terminal şifresi"))
+                self.ok.setText(_t("Kaydet ve aç"))
             else:
-                self.msg.setText("Önce şu anki terminal şifresini, sonra yeni şifreyi iki kez girin. "
-                                 "Kaydederken yönetici şifresi sorulacak.")
-                self.pw1.setPlaceholderText("Şu anki terminal şifresi")
-                self.ok.setText("Devam")
+                self.msg.setText(_t("Önce şu anki terminal şifresini, sonra yeni şifreyi iki kez girin. "
+                                 "Kaydederken yönetici şifresi sorulacak."))
+                self.pw1.setPlaceholderText(_t("Şu anki terminal şifresi"))
+                self.ok.setText(_t("Devam"))
                 self.change_step = 0
             self.pw1.setFocus()
 
@@ -186,25 +188,25 @@ def main():
             if self.wait <= 0:
                 self.timer.stop()
                 self.ok.setEnabled(True)
-                self.err.setText("Yeniden deneyebilirsiniz.")
+                self.err.setText(_t("Yeniden deneyebilirsiniz."))
             else:
-                self.err.setText(f"Şifre yanlış. {self.wait} saniye bekleyin.")
+                self.err.setText(_t('Şifre yanlış. {0} saniye bekleyin.').format((self.wait)))
 
         def wrong(self):
             self.fails += 1
             self.wait = (3, 3, 10, 30, 60)[min(self.fails - 1, 4)]
             self.ok.setEnabled(False)
             self.pw1.clear()
-            self.err.setText(f"Şifre yanlış. {self.wait} saniye bekleyin.")
+            self.err.setText(_t('Şifre yanlış. {0} saniye bekleyin.').format((self.wait)))
             self.timer.start(1000)
 
         def new_pw_ok(self):
             a, b = self.pw1.text(), self.pw2.text()
             if len(a) < 4:
-                self.err.setText("Şifre en az 4 karakter olmalı.")
+                self.err.setText(_t("Şifre en az 4 karakter olmalı."))
                 return None
             if a != b:
-                self.err.setText("İki şifre aynı değil.")
+                self.err.setText(_t("İki şifre aynı değil."))
                 return None
             return a
 
@@ -224,7 +226,7 @@ def main():
                     if stored and check(self.pw1.text(), stored):
                         self.change_step = 1
                         self.pw1.clear()
-                        self.pw1.setPlaceholderText("Yeni terminal şifresi")
+                        self.pw1.setPlaceholderText(_t("Yeni terminal şifresi"))
                         self.pw2.setVisible(True)
                         self.err.clear()
                     else:
@@ -235,22 +237,22 @@ def main():
                         self.accept()
 
         def save(self, pw):
-            self.err.setText("Yönetici şifresi bekleniyor…")
+            self.err.setText(_t("Yönetici şifresi bekleniyor…"))
             QApplication.processEvents()
             if write_hash(make_hash(pw)):
                 return True
-            self.err.setText("Şifre kaydedilemedi (yönetici şifresi girilmedi ya da yanlış)." if shutil.which("pkexec")
-                             else "Şifre kaydedilemedi: yönetici aracı (pkexec) eksik. OKULIX'i güncelleyin.")
+            self.err.setText(_t("Şifre kaydedilemedi (yönetici şifresi girilmedi ya da yanlış).") if shutil.which("pkexec")
+                             else _t("Şifre kaydedilemedi: yönetici aracı (pkexec) eksik. OKULIX'i güncelleyin."))
             return False
 
         def reset(self):
-            self.err.setText("Yönetici şifresi bekleniyor…")
+            self.err.setText(_t("Yönetici şifresi bekleniyor…"))
             QApplication.processEvents()
             if write_hash(None):
                 self.set_mode("setup")
-                self.err.setText("Eski şifre silindi. Yeni bir terminal şifresi belirleyin.")
+                self.err.setText(_t("Eski şifre silindi. Yeni bir terminal şifresi belirleyin."))
             else:
-                self.err.setText("Sıfırlanamadı (yönetici şifresi girilmedi ya da yanlış).")
+                self.err.setText(_t("Sıfırlanamadı (yönetici şifresi girilmedi ya da yanlış)."))
 
     dlg = Lock()
     if dlg.exec() == QDialog.DialogCode.Accepted:

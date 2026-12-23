@@ -3,6 +3,9 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
+import dil  # noqa: E402
 import configparser
 import hashlib
 import hmac
@@ -249,7 +252,7 @@ class State:
                 return "acildi"
             owner = self.owner_teacher()
             self.switch = {"id": secrets.token_hex(6), "target": linux, "teacher": teacher, "ad": name,
-                           "sahip": self.store.name_of(owner) if owner else "Yönetici", "until": time.time() + 60}
+                           "sahip": self.store.name_of(owner) if owner else _t("Yönetici"), "until": time.time() + 60}
             log(f"switch asked: {teacher} wants the board (session of {self.session.get('Name')}) how={how}")
             self.new_nonce()
             return "gecis"
@@ -335,7 +338,7 @@ def write_status():
     conf = K.read_conf()
     sw = st.switch if st.switch and time.time() < st.switch["until"] else None
     admins = K.admin_users()
-    d = {"mod": st.mode, "kilitli": st.mode in ("kilitli", "giris"), "qr_v": st.qr_v,
+    d = {"mod": st.mode, "kilitli": st.mode in ("kilitli", "giris"), "qr_v": st.qr_v, "dil": dil.DIL,
          "okul": conf.get("okul_adi", ""), "sinif": conf.get("sinif", ""), "ders": lesson_line(),
          "duzen": lock_layout(), "zil": bell_info(),
          "okul_kodu_var": bool(conf.get("okul_kodu")),
@@ -468,14 +471,14 @@ class PamHandler(socketserver.StreamRequestHandler):
             key = self.fail_key(parts[1], parts[2:])
             if st.blocked("pam") or st.blocked(key):
                 left = max(st.wait_left("pam"), st.wait_left(key))
-                st.say(f"Çok fazla yanlış deneme. {left} saniye sonra tekrar deneyin.", min(left, 30))
+                st.say(_t('Çok fazla yanlış deneme. {0} saniye sonra tekrar deneyin.').format((left)), min(left, 30))
                 return self.answer("BEKLE")
             word = self.decide(pam_user, parts[1], parts[2:])
             if word == "HAYIR" and parts[1] not in ("!gec", "!iptal"):
                 st.failed("pam", free=12)
                 wait = st.failed(key, free=5 if parts[1] in ("!pin", "!ana") else 3)
                 if wait:
-                    st.say(f"Çok fazla yanlış deneme. {wait} saniye sonra tekrar deneyin.", min(wait, 30))
+                    st.say(_t('Çok fazla yanlış deneme. {0} saniye sonra tekrar deneyin.').format((wait)), min(wait, 30))
             elif word in ("EVET", "GECIS"):
                 st.ok(key)
             write_status()
@@ -516,7 +519,7 @@ class PamHandler(socketserver.StreamRequestHandler):
                 st.switch = None
                 if a == "!gec":
                     st.greet[sw["target"]] = sw["ad"]
-                    st.say(f"Oturum kapatılıyor, {sw['ad']} için açılıyor…", 20)
+                    st.say(_t('Oturum kapatılıyor, {0} için açılıyor…').format((sw['ad'])), 20)
                     st.do_switch(sw["target"], f"teacher {sw['teacher']}")
                 else:
                     log("switch cancelled on the board")
@@ -617,15 +620,15 @@ class Http(BaseHTTPRequestHandler):
         if path == "/yonetim/giris":
             with lock:
                 if st.blocked("yon!" + ip):
-                    return self.reply(429, {"hata": f"Çok fazla yanlış şifre. {st.wait_left('yon!' + ip)} sn bekleyin."})
+                    return self.reply(429, {"hata": _t('Çok fazla yanlış şifre. {0} sn bekleyin.').format((st.wait_left('yon!' + ip)))})
             ok = panel_sifre_dogru(str(d.get("sifre", ""))[:200])
             if ok is None:
-                return self.reply(403, {"hata": "Bu tahtada panel şifresi yok (Kilit Ayarları › Okul dosyası · Panel)."})
+                return self.reply(403, {"hata": _t("Bu tahtada panel şifresi yok (Kilit Ayarları › Okul dosyası · Panel).")})
             with lock:
                 if not ok:
                     st.failed("yon!" + ip)
                     log(f"PANEL wrong password from {ip}")
-                    return self.reply(403, {"hata": "Panel şifresi yanlış."})
+                    return self.reply(403, {"hata": _t("Panel şifresi yanlış.")})
                 st.ok("yon!" + ip)
                 now = time.time()
                 for x in [x for x, u in yonetim_anahtar.items() if u < now]:
@@ -661,7 +664,10 @@ class Http(BaseHTTPRequestHandler):
         web = self.WEB.get(self.path.split("?")[0].split("#")[0])
         if web:
             try:
-                with open("/usr/share/okulix/web/" + web[0], "rb") as f:
+                name = web[0]
+                if dil.DIL == "en" and name in ("ogretmen.html", "manifest.json"):
+                    name = name.replace(".", ".en.", 1)
+                with open("/usr/share/okulix/web/" + name, "rb") as f:
                     body = f.read()
             except OSError:
                 return self.reply(404)
@@ -698,7 +704,7 @@ class Http(BaseHTTPRequestHandler):
                 return self.yonetim_req(ip, path, data)
             except Exception as e:                          # noqa: BLE001
                 log(f"PANEL error: {e!r}")
-                return self.reply(500, {"hata": "tahtada hata"})
+                return self.reply(500, {"hata": _t("tahtada hata")})
         with lock:
             if st.blocked("durum!" + ip if path == "/kilit/durum" else ip):
                 return self.reply(429, {"hata": "bekle"})
@@ -909,7 +915,7 @@ class Http(BaseHTTPRequestHandler):
         owner = st.owner_teacher()
         conf = K.read_conf()
         self.reply(200, {"mod": st.mode, "benim": bool(s and s.get("Name") == K.linux_name(user)),
-                         "oturum": store.name_of(owner) if owner else ("Yönetici" if s else ""),
+                         "oturum": store.name_of(owner) if owner else (_t("Yönetici") if s else ""),
                          "okul": conf.get("okul_adi", ""), "sinif": conf.get("sinif", ""), "ders": lesson_line(),
                          "tahta": store.board_id, **today_plan()})
 
@@ -1052,7 +1058,7 @@ def guncelle_arkada():
         guncelleme.update(durum="kontrol", zaman=time.time())
         r = subprocess.run(["/usr/lib/okulix/guncelle-kur", "kontrol"], capture_output=True, text=True, timeout=900)
         if r.returncode != 0:
-            guncelleme.update(durum="hata: internet yok", zaman=time.time())
+            guncelleme.update(durum=_t("hata: internet yok"), zaman=time.time())
             return
         guncelleme.update(durum="kuruluyor", zaman=time.time())
         r = subprocess.run(["/usr/lib/okulix/guncelle-kur", "kur"], capture_output=True, text=True, timeout=3700)
@@ -1089,13 +1095,13 @@ def ayar_yaz(ad, metin):
 
 def yonetim_komut(komut, a):
     if not isinstance(a, (str, int, float)) or isinstance(a, bool):
-        return "komut biçimi yanlış"
+        return _t("komut biçimi yanlış")
     with lock:
         s, mode = st.session, st.mode
     acik = bool(s) and mode == "acik"
     if komut == "kilitle":
         if not acik:
-            return "" if mode in ("kilitli", "giris") else "oturum yok"
+            return "" if mode in ("kilitli", "giris") else _t("oturum yok")
         ok = subprocess.run(["loginctl", "lock-session", s["Id"]], capture_output=True).returncode == 0
         return "" if ok else "kilitlenemedi"
     if komut == "mesaj":
@@ -1106,8 +1112,8 @@ def yonetim_komut(komut, a):
         return ""
     if komut in ("karart", "sayac"):
         if not acik:
-            return "kimse derste değil"
-        return "" if to_session(komut)(s, str(a)[:300]) else "olmadı"
+            return _t("kimse derste değil")
+        return "" if to_session(komut)(s, str(a)[:300]) else _t("olmadı")
     if komut in ("kapat", "yeniden"):
         kaydet_ve("poweroff" if komut == "kapat" else "reboot")
         return ""
@@ -1115,30 +1121,30 @@ def yonetim_komut(komut, a):
         try:
             t = int(a)
         except (TypeError, ValueError):
-            return "saat okunamadı"
+            return _t("saat okunamadı")
         if t < 1767225600:
-            return "paneldeki saat yanlış"
+            return _t("paneldeki saat yanlış")
         if abs(t - time.time()) < 30:
             return ""
         r = subprocess.run(["date", "-s", f"@{t}"], capture_output=True)
         subprocess.run(["hwclock", "--systohc"], capture_output=True)
         log(f"PANEL clock set from panel (was {int(time.time() - t):+d} s off)")
-        return "" if r.returncode == 0 else "saat ayarlanamadı"
+        return "" if r.returncode == 0 else _t("saat ayarlanamadı")
     if komut == "guncelle":
-        return "" if guncelle_arkada() else "zaten güncelleniyor"
+        return "" if guncelle_arkada() else _t("zaten güncelleniyor")
     if komut == "ayar":
         try:
             d = json.loads(a)
         except (TypeError, ValueError):
-            return "ayar okunamadı"
+            return _t("ayar okunamadı")
         if not isinstance(d, dict) or not d:
-            return "ayar okunamadı"
+            return _t("ayar okunamadı")
         for ad, metin in d.items():
             if not ayar_yaz(ad, metin):
-                return "ayar dosyası bozuk"
+                return _t("ayar dosyası bozuk")
         log(f"PANEL settings copied: {', '.join(sorted(d))}")
         return ""
-    return "bilinmeyen komut"
+    return _t("bilinmeyen komut")
 
 
 def yonetim_durum():
@@ -1156,7 +1162,7 @@ def yonetim_durum():
     except OSError:
         disk = 0
     return {"tahta": store.board_id, "okul": conf.get("okul_adi", ""), "sinif": conf.get("sinif", ""),
-            "mod": mode, "oturum": store.name_of(owner) if owner else ("Yönetici" if s else ""),
+            "mod": mode, "oturum": store.name_of(owner) if owner else (_t("Yönetici") if s else ""),
             "surum": okulix_surum(), "acik_sure": up, "disk_gb": disk, "simdi": int(time.time()),
             "ogretmen": ogretmen, "ders": lesson_line(), "ayar": ayar_damgasi(),
             "guncelleme": guncelleme["durum"], "ip": board_ip()}
@@ -1271,11 +1277,11 @@ def usb_watcher():
                 with lock:
                     if not d:
                         log(f"RECOVERY refused ({why}) from /dev/{part}")
-                        st.say("Kurtarma anahtarı geçersiz: " + {"imza": "imza doğrulanamadı",
-                                                                "baska_tahta": "başka bir tahtaya ait",
-                                                                "suresi_dolmus": "süresi dolmuş",
-                                                                "kullanilmis": "daha önce kullanılmış",
-                                                                "bicim": "dosya bozuk"}.get(why, why))
+                        st.say(_t("Kurtarma anahtarı geçersiz: ") + {"imza": _t("imza doğrulanamadı"),
+                                                                "baska_tahta": _t("başka bir tahtaya ait"),
+                                                                "suresi_dolmus": _t("süresi dolmuş"),
+                                                                "kullanilmis": _t("daha önce kullanılmış"),
+                                                                "bicim": _t("dosya bozuk")}.get(why, why))
                         continue
                     admins = K.admin_users()
                     if not admins:
@@ -1286,7 +1292,7 @@ def usb_watcher():
                         f.write(f"{int(time.time())} {d.get('n')}\n")
                     os.chmod(RECOVERY_FLAG, 0o644)
                     log(f"RECOVERY MODE opened with key {d.get('n')} from /dev/{part}")
-                    st.say("Kurtarma modu açılıyor…", 20)
+                    st.say(_t("Kurtarma modu açılıyor…"), 20)
                     st.do_switch(admins[0], "USB recovery")
                 break
         except Exception as e:
@@ -1324,10 +1330,10 @@ def bell_info():
         ls = cfg["lessons"]
         if kind == "ders":
             a, b = ls[num - 1]
-            sol, sag = f"{num}. ders", f"Teneffüse {okulsaat.minutes_until(b, now)} dk"
+            sol, sag = _t('{0}. ders').format((num)), _t('Teneffüse {0} dk').format((okulsaat.minutes_until(b, now)))
         elif kind == "teneffus":
             a, b = ls[num - 2][1], ls[num - 1][0]
-            sol, sag = "Teneffüs", f"{num}. derse {okulsaat.minutes_until(b, now)} dk"
+            sol, sag = _t("Teneffüs"), _t('{0}. derse {1} dk').format((num), (okulsaat.minutes_until(b, now)))
         else:
             return None
         day = now.date()
@@ -1360,11 +1366,11 @@ def lesson_line():
         now = dt.datetime.now()
         kind, num, t = okulsaat.state(okulsaat.load(), now)
         if kind == "ders":
-            return f"{num}. ders · {okulsaat.minutes_until(t, now)} dk kaldı"
+            return _t('{0}. ders · {1} dk kaldı').format((num), (okulsaat.minutes_until(t, now)))
         if kind == "teneffus":
-            return f"Teneffüs · {okulsaat.minutes_until(t, now)} dk · {num}. ders {t.strftime('%H:%M')}'de"
+            return _t("Teneffüs · {0} dk · {1}. ders {2}'de").format((okulsaat.minutes_until(t, now)), (num), (t.strftime('%H:%M')))
         if kind == "once":
-            return f"1. ders {t.strftime('%H:%M')}'de"
+            return _t("1. ders {0}'de").format((t.strftime('%H:%M')))
     except Exception:
         pass
     return ""
@@ -1394,7 +1400,7 @@ def school_day_watcher():
                             and now >= start + dt.timedelta(minutes=1) and okulsaat.minutes_until(t, now) >= 3):
                         locked_break = key
                         subprocess.run(["loginctl", "lock-session", s["Id"]], capture_output=True)
-                        st.say(f"Teneffüs 🔔 Tahta kilitlendi.", 60)
+                        st.say(_t('Teneffüs 🔔 Tahta kilitlendi.').format(), 60)
                         log(f"break lock (before lesson {num}), session of {owner}")
             c = configparser.ConfigParser()
             c.read(okulsaat.KAPANMA_CONF, encoding="utf-8")
@@ -1419,8 +1425,7 @@ def school_day_watcher():
                         continue
                     vazgecti = False
                     for left in range(120, 0, -1):
-                        st.say(f"Okul günü bitti. Tahta {left // 60}:{left % 60:02d} sonra kapanacak. "
-                               "Kapanmasın istiyorsanız giriş yapın.", 3)
+                        st.say(_t('Okul günü bitti. Tahta {0}:{1:02d} sonra kapanacak. Kapanmasın istiyorsanız giriş yapın.').format((left // 60), (left % 60)), 3)
                         with lock:
                             mode = st.mode
                             bekleyen = bool(st.switch and time.time() < st.switch["until"])
@@ -1475,17 +1480,16 @@ def guc_geri_sayim():
     try:
         log("power button on the lock screen: countdown")
         for left in range(GUC_SURE, 0, -1):
-            st.say(f"Tahta {left} saniye sonra kapanacak. Vazgeçmek için güç düğmesine yeniden basın "
-                   "ya da giriş yapın.", 3)
+            st.say(_t('Tahta {0} saniye sonra kapanacak. Vazgeçmek için güç düğmesine yeniden basın ya da giriş yapın.').format((left)), 3)
             for _ in range(10):
                 with lock:
                     mode = st.mode
                 if guc_iptal.is_set() or mode != "kilitli":
-                    st.say("Kapatma iptal edildi.", 5)
+                    st.say(_t("Kapatma iptal edildi."), 5)
                     log("power button countdown cancelled")
                     return
                 time.sleep(0.1)
-        st.say("Dersler kaydediliyor, tahta kapanıyor…", 60)
+        st.say(_t("Dersler kaydediliyor, tahta kapanıyor…"), 60)
         log("power button: switching off")
         kaydet_ve("poweroff")
     finally:

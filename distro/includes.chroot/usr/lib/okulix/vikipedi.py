@@ -3,6 +3,9 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
+import dil  # noqa: E402
 import hashlib
 import os
 import re
@@ -25,10 +28,16 @@ DIR = "/var/lib/okulix/vikipedi"
 BASE = "https://download.kiwix.org/zim/wikipedia/"
 UA = {"User-Agent": "OKULIX-Vikipedi/1.0"}
 CHOICES = [
-    ("wikipedia_tr_top_maxi", "En çok okunan maddeler, resimli", "yaklaşık 1,6 GB · önerilen"),
-    ("wikipedia_tr_all_nopic", "Tüm maddeler, resimsiz", "yaklaşık 3,5 GB"),
-    ("wikipedia_tr_all_maxi", "Tüm maddeler, resimli", "yaklaşık 8,3 GB"),
+    ("wikipedia_tr_top_maxi", _t("En çok okunan maddeler, resimli"), _t("yaklaşık 1,6 GB · önerilen")),
+    ("wikipedia_tr_all_nopic", _t("Tüm maddeler, resimsiz"), _t("yaklaşık 3,5 GB")),
+    ("wikipedia_tr_all_maxi", _t("Tüm maddeler, resimli"), _t("yaklaşık 8,3 GB")),
 ]
+if dil.DIL == "en":
+    CHOICES = [
+        ("wikipedia_en_top_nopic", "Most-read articles, no pictures", "about 3.2 GB · recommended"),
+        ("wikipedia_en_top_maxi", "Most-read articles, with pictures", "about 7.2 GB"),
+        ("wikipedia_en_all_mini", "All articles, short versions", "about 13 GB"),
+    ]
 
 
 def installed():
@@ -89,7 +98,7 @@ class Worker(QObject):
             os.makedirs(DIR, exist_ok=True)
             final = os.path.join(DIR, name)
             part = final + ".part"
-            self.progress.emit(0, "Bağlanılıyor…")
+            self.progress.emit(0, _t("Bağlanılıyor…"))
             with urllib.request.urlopen(urllib.request.Request(BASE + name + ".sha256", headers=UA),
                                         timeout=30) as r:
                 want = r.read().decode().split()[0].lower()
@@ -108,18 +117,18 @@ class Worker(QObject):
                         f.write(chunk)
                         got += len(chunk)
                         pct = int(got * 100 / total) if total else 0
-                        self.progress.emit(pct, f"{got / 1e9:.2f} / {total / 1e9:.2f} GB indirildi")
+                        self.progress.emit(pct, _t('{0:.2f} / {1:.2f} GB indirildi').format((got / 1e9), (total / 1e9)))
             if self.stop:
-                self.done.emit(False, "Durduruldu. Daha sonra kaldığı yerden devam eder.")
+                self.done.emit(False, _t("Durduruldu. Daha sonra kaldığı yerden devam eder."))
                 return
-            self.progress.emit(100, "Dosya kontrol ediliyor…")
+            self.progress.emit(100, _t("Dosya kontrol ediliyor…"))
             h = hashlib.sha256()
             with open(part, "rb") as f:
                 for block in iter(lambda: f.read(1 << 22), b""):
                     h.update(block)
             if h.hexdigest() != want:
                 os.remove(part)
-                self.done.emit(False, "İndirilen dosya bozuk çıktı ve silindi. Lütfen yeniden deneyin.")
+                self.done.emit(False, _t("İndirilen dosya bozuk çıktı ve silindi. Lütfen yeniden deneyin."))
                 return
             os.replace(part, final)
             for old in os.listdir(DIR):
@@ -130,22 +139,22 @@ class Worker(QObject):
                         pass
             self.done.emit(True, final)
         except OSError as e:
-            self.done.emit(False, f"İndirilemedi: internet bağlantısını kontrol edin. ({e})")
+            self.done.emit(False, _t('İndirilemedi: internet bağlantısını kontrol edin. ({0})').format((e)))
 
 
 class Window(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("İnternetsiz Vikipedi")
+        self.setWindowTitle(_t("İnternetsiz Vikipedi"))
         self.setWindowIcon(QIcon.fromTheme("okulix-vikipedi"))
         v = QVBoxLayout(self)
         v.setContentsMargins(30, 26, 30, 26)
         v.setSpacing(12)
-        t = QLabel("İnternetsiz Vikipedi")
+        t = QLabel(_t("İnternetsiz Vikipedi"))
         t.setObjectName("title")
         v.addWidget(t)
-        s = QLabel("Türkçe Vikipedi'yi bir kez indirin; sonra internet olmadan da açılır. "
-                   "İndirme okulun internetiyle bir kez yapılır ve bu tahtadaki herkes kullanır.")
+        s = QLabel(_t("Türkçe Vikipedi'yi bir kez indirin; sonra internet olmadan da açılır. "
+                   "İndirme okulun internetiyle bir kez yapılır ve bu tahtadaki herkes kullanır."))
         s.setWordWrap(True)
         s.setObjectName("sub")
         v.addWidget(s)
@@ -157,7 +166,7 @@ class Window(QWidget):
             v.addWidget(r)
             self.radios.append(r)
         free = shutil.disk_usage(os.path.dirname(DIR) if os.path.isdir(os.path.dirname(DIR)) else "/").free
-        self.free = QLabel(f"Boş alan: {free / 1e9:.0f} GB")
+        self.free = QLabel(_t('Boş alan: {0:.0f} GB').format((free / 1e9)))
         self.free.setObjectName("sub")
         v.addWidget(self.free)
         self.bar = QProgressBar()
@@ -169,9 +178,9 @@ class Window(QWidget):
         v.addStretch(1)
         row = QHBoxLayout()
         row.addStretch(1)
-        self.cancel = QPushButton("Kapat")
+        self.cancel = QPushButton(_t("Kapat"))
         self.cancel.clicked.connect(self.close)
-        self.go = QPushButton("İndir")
+        self.go = QPushButton(_t("İndir"))
         self.go.setObjectName("main")
         self.go.clicked.connect(self.start)
         row.addWidget(self.cancel)
@@ -184,7 +193,7 @@ class Window(QWidget):
         for r in self.radios:
             r.setEnabled(False)
         self.go.setEnabled(False)
-        self.cancel.setText("Durdur")
+        self.cancel.setText(_t("Durdur"))
         self.cancel.clicked.disconnect()
         self.cancel.clicked.connect(self.halt)
         self.bar.setVisible(True)
@@ -196,20 +205,20 @@ class Window(QWidget):
     def halt(self):
         if self.worker:
             self.worker.stop = True
-            self.msg.setText("Durduruluyor…")
+            self.msg.setText(_t("Durduruluyor…"))
 
     def finished(self, ok, info):
-        self.cancel.setText("Kapat")
+        self.cancel.setText(_t("Kapat"))
         self.cancel.clicked.disconnect()
         self.cancel.clicked.connect(self.close)
         if ok:
-            self.msg.setText("Hazır! Vikipedi açılıyor.")
+            self.msg.setText(_t("Hazır! Vikipedi açılıyor."))
             open_kiwix(info)
             self.close()
         else:
             self.msg.setText(info)
             self.go.setEnabled(True)
-            self.go.setText("Yeniden dene")
+            self.go.setText(_t("Yeniden dene"))
             for r in self.radios:
                 r.setEnabled(True)
 

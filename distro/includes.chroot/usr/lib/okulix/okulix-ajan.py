@@ -3,6 +3,9 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
+import dil  # noqa: E402
 import base64
 import fcntl
 import getpass
@@ -23,7 +26,7 @@ import urllib.parse
 PORT, DUYURU = 8791, 8792
 PANEL_SIFRE = "/etc/okulix/panel.json"
 DURUM = "/run/okulix-kilit/durum.json"
-SAYFA = "/usr/share/okulix/okul-paneli.html"
+SAYFA = "/usr/share/okulix/okul-paneli.en.html" if dil.DIL == "en" else "/usr/share/okulix/okul-paneli.html"
 ANAHTAR_OMRU = 12 * 3600
 
 KONTROL = {"n": 0}
@@ -312,9 +315,9 @@ def isleyici(ekran, dokun_al):
             time.sleep(0.6)
             ok = sifre_dogru(girilen)
             if ok is None:
-                return self._json(403, {"hata": "Bu tahtada panel şifresi yok (Kilit Ayarları › Okul dosyası · Panel)."})
+                return self._json(403, {"hata": _t("Bu tahtada panel şifresi yok (Kilit Ayarları › Okul dosyası · Panel).")})
             if not ok:
-                return self._json(403, {"hata": "Panel şifresi yanlış."})
+                return self._json(403, {"hata": _t("Panel şifresi yanlış.")})
             k = secrets.token_urlsafe(24)
             ANAHTARLAR[k] = time.time() + ANAHTAR_OMRU
             self._json(200, {"anahtar": k})
@@ -378,7 +381,7 @@ def goz_penceresi():
                              | Qt.WindowType.WindowTransparentForInput)
             self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
             self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
-            self.setWindowTitle("OKULIX Göz")
+            self.setWindowTitle(_t("OKULIX Göz"))
             self.setFixedSize(GOZ_W, GOZ_H)
 
         def paintEvent(self, _):
@@ -392,7 +395,7 @@ def goz_penceresi():
             f.setBold(True)
             p.setFont(f)
             p.setPen(QColor("white"))
-            p.drawText(QRectF(34, 0, GOZ_W - 42, GOZ_H), int(Qt.AlignmentFlag.AlignVCenter), "Okul paneli kontrol ediyor")
+            p.drawText(QRectF(34, 0, GOZ_W - 42, GOZ_H), int(Qt.AlignmentFlag.AlignVCenter), _t("Okul paneli kontrol ediyor"))
             p.translate(2, 3)
             yol = QPainterPath()
             yol.moveTo(6, 12)

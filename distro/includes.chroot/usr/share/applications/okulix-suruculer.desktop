@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Sürücüler
-Comment=Tahtanın donanımı ve internetten sürücü kurma
+Name=Drivers
+Name[tr]=Sürücüler
+Comment=The board's hardware, and installing drivers from the internet
+Comment[tr]=Tahtanın donanımı ve internetten sürücü kurma
 Exec=/usr/lib/okulix/suruculer.py
 Icon=okulix-sorun-giderme
 Categories=System;Settings;

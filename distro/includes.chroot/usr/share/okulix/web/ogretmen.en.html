@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OKULIX">
+<meta name="theme-color" content="#0f7a55">
+<link rel="manifest" href="/w/manifest.json">
+<link rel="apple-touch-icon" href="/w/ikon.png">
+<title>OKULIX Teacher</title>
+<style>
+:root{--g:#0f7a55;--g2:#1a9b6e;--bg:#f4f7f5;--ink:#14221c;--mut:#5d6b64;--am:#f2a65a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Noto Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,#0b5e42,var(--g2));color:#fff;padding:calc(22px + env(safe-area-inset-top)) 22px 26px;border-radius:0 0 28px 28px}
+header h1{margin:0;font-size:24px;font-weight:800}header p{margin:6px 0 0;opacity:.85}
+main{padding:18px;max-width:520px;margin:auto}
+.kart{background:#fff;border-radius:22px;padding:20px;box-shadow:0 2px 10px #0000000d;margin-bottom:14px}
+.kart h2{margin:0 0 8px;font-size:19px}.mut{color:var(--mut);font-size:15px;line-height:1.45}
+input{width:100%;font-size:34px;letter-spacing:12px;text-align:center;padding:14px;border:2px solid #d5e2db;border-radius:16px;margin:14px 0;font-weight:800}
+input:focus{outline:none;border-color:var(--g)}
+button{font:inherit;border:0;border-radius:18px;padding:16px;font-size:17px;font-weight:700;cursor:pointer}
+.ana{width:100%;background:var(--g);color:#fff}.ana:disabled{opacity:.5}
+.izgara{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.dug{background:#fff;color:var(--ink);box-shadow:0 1px 6px #0000000f;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 8px;font-size:15px}
+.dug b{font-size:28px;line-height:1}.dug.genis{grid-column:span 3;flex-direction:row;justify-content:center;background:var(--g);color:#fff}
+.bolum{font-size:13px;font-weight:800;color:var(--mut);letter-spacing:.06em;margin:18px 4px 8px;text-transform:uppercase}
+.durum{display:flex;align-items:center;gap:10px;font-weight:700}.nokta{width:12px;height:12px;border-radius:50%;background:#bbb}
+.nokta.ok{background:#2fbf71}.nokta.uyari{background:var(--am)}
+#tost{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14221cee;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;opacity:0;transition:.25s;pointer-events:none;max-width:90%}
+#tost.gor{opacity:1}.gizli{display:none}.buyuk{font-size:52px;text-align:center;margin:10px 0}
+</style>
+</head>
+<body>
+<header><h1>OKULIX Teacher</h1><p id="alt">Board lock and remote</p></header>
+<main>
+  <section id="ekran-bekle" class="kart"><div class="buyuk">⏳</div><p class="mut" id="bekle-yazi" style="text-align:center">Connecting to the board…</p></section>
+
+  <section id="ekran-pin" class="kart gizli">
+    <h2>First time on this board</h2>
+    <p class="mut">Type the <b>6-digit PIN</b> the board gave you. This phone is introduced to the board once; after that, scanning the QR code with the camera is enough, no PIN needed.</p>
+    <input id="pin" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+    <button class="ana" id="pin-gir" disabled>Unlock</button>
+    <p class="mut" style="font-size:13px;margin-bottom:0">Make sure no students are watching. On Android there is also the <b>OKULIX Teacher</b> app.</p>
+  </section>
+
+  <section id="ekran-qr" class="kart gizli">
+    <h2>Scan the QR code</h2>
+    <p class="mut">To unlock, scan the QR code on the board with the phone's <b>Camera</b> and tap the link that appears.</p>
+  </section>
+
+  <section id="ekran-kumanda" class="gizli">
+    <div class="kart"><div class="durum"><span class="nokta" id="nokta"></span><span id="durum">…</span></div>
+      <p class="mut" id="ders" style="margin:6px 0 0"></p></div>
+    <div class="bolum">Presentation</div>
+    <div class="izgara">
+      <button class="dug" data-k="tus" data-a="geri"><b>◀</b>Back</button>
+      <button class="dug" data-k="tus" data-a="basla"><b>▶</b>Start</button>
+      <button class="dug" data-k="tus" data-a="ileri"><b>▶▶</b>Next</button>
+    </div>
+    <div class="bolum">Class</div>
+    <div class="izgara">
+      <button class="dug" id="b-sayac"><b>⏱</b>Timer</button>
+      <button class="dug" id="b-mesaj"><b>💬</b>Message</button>
+      <button class="dug" id="b-karart"><b>🌙</b>Darken</button>
+      <button class="dug" data-k="tus" data-a="ses-"><b>🔉</b>Vol −</button>
+      <button class="dug" data-k="tus" data-a="sessiz"><b>🔇</b>Mute</button>
+      <button class="dug" data-k="tus" data-a="ses+"><b>🔊</b>Vol +</button>
+      <button class="dug genis" data-k="kilitle" data-a=""><b>🔒</b>Lock the board</button>
+    </div>
+    <p class="mut" style="text-align:center;font-size:13px">The remote only works while your own session is open on the board.<br>
+    Tip: in Safari, use <b>Share → Add to Home Screen</b> to open it like an app.</p>
+  </section>
+</main>
+<div id="tost"></div>
+<script>
+"use strict";
+// ---- SHA-256 / HMAC in plain JS: the board is on plain http, where browsers give no WebCrypto.
+const K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+function sha256(d){const l=d.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(d);m[l]=0x80;const bl=l*8;
+ for(let i=0;i<8;i++)m[n-1-i]=Math.floor(bl/2**(8*i))&255;
+ const H=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]),w=new Uint32Array(64);
+ const r=(x,k)=>(x>>>k)|(x<<(32-k));
+ for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)w[i]=(m[o+4*i]<<24)|(m[o+4*i+1]<<16)|(m[o+4*i+2]<<8)|m[o+4*i+3];
+  for(let i=16;i<64;i++){const a=w[i-15],b=w[i-2];w[i]=(w[i-16]+(r(a,7)^r(a,18)^(a>>>3))+w[i-7]+(r(b,17)^r(b,19)^(b>>>10)))>>>0}
+  let[a,b,c,e,f,g,h,k]=[H[0],H[1],H[2],H[4],H[5],H[6],H[7],0],dd=H[3];
+  for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+w[i])>>>0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&b)^(a&c)^(b&c)))>>>0;
+   h=g;g=f;f=e;e=(dd+t1)>>>0;dd=c;c=b;b=a;a=(t1+t2)>>>0}
+  H[0]+=a;H[1]+=b;H[2]+=c;H[3]+=dd;H[4]+=e;H[5]+=f;H[6]+=g;H[7]+=h}
+ const out=new Uint8Array(32);for(let i=0;i<8;i++){out[4*i]=H[i]>>>24;out[4*i+1]=H[i]>>>16;out[4*i+2]=H[i]>>>8;out[4*i+3]=H[i]}return out}
+const enc=s=>new TextEncoder().encode(s);
+function hmac(key,msg){let k=key.length>64?sha256(key):key;const p=new Uint8Array(64);p.set(k);
+ const ip=p.map(x=>x^0x36),op=p.map(x=>x^0x5c),m=enc(msg),a=new Uint8Array(64+m.length);a.set(ip);a.set(m,64);
+ const ih=sha256(a),b=new Uint8Array(96);b.set(op);b.set(ih,64);return sha256(b)}
+const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");
+const b64e=b=>btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64d=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
+
+// ---- state
+const $=id=>document.getElementById(id);
+const q=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+if(location.hash)history.replaceState(null,"",location.pathname);     // the one-time code leaves the address bar
+const KEY="okulix-ogretmen";
+let hes=JSON.parse(localStorage.getItem(KEY)||"null");                  // {tahta,u,anahtar,ad,sinif}
+const kaydet=()=>localStorage.setItem(KEY,JSON.stringify(hes));
+function goster(id){for(const e of["bekle","pin","qr","kumanda"])$("ekran-"+e).classList.toggle("gizli",e!==id)}
+let tt;function tost(s){$("tost").textContent=s;$("tost").classList.add("gor");clearTimeout(tt);tt=setTimeout(()=>$("tost").classList.remove("gor"),2600)}
+const HATA={pin:"Wrong PIN.",eski_kod:"The QR code was renewed. Scan the QR code on the board again.",bekle:"Too many attempts. Wait a little and try again.",
+ kilitli_degil:"The board is open right now. Scan the QR code on the lock screen.",imza:"This phone is not registered on this board. Scan the QR and type your PIN.",
+ kayitli_degil:"This phone is not registered on this board.",baskasinin_oturumu:"Another teacher's session is open on the board.",
+ oturum_yok:"The board is locked. Unlock it with the QR first.",kilitlenemez:"The board is already locked.",saat:"The phone's clock and the board's clock don't match.",ag:"Could not reach the board. Are you on the same Wi-Fi?"};
+const hata=e=>HATA[e]||("Didn't work ("+(e||"unknown error")+").");
+async function post(path,body){try{const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store"});
+ const d=await r.json().catch(()=>({}));d._kod=r.status;return d}catch(_){return{_kod:0,hata:"ag"}}}
+function bitti(d){
+ if(d.ad){hes.ad=d.ad;kaydet()}
+ tost(d.gecis?"Confirm on the board ✋":"Unlocked ✓ Welcome, "+(d.ad||""));
+ if(navigator.vibrate)navigator.vibrate(30);kumanda();setTimeout(durum,2500)}
+
+// ---- unlock with the QR (key already on this phone) or first time with the PIN
+async function ac(){
+ if(!q.n||!q.b){return hes?kumanda():goster("qr")}
+ if(hes&&hes.tahta===q.b){
+  const d=await post("/kilit/ac",{u:hes.u,n:q.n,m:hex(hmac(b64d(hes.anahtar),"ac|"+q.b+"|"+q.n))});
+  if(d._kod===200)return bitti(d);
+  if(d.hata!=="kayitli_degil"&&d.hata!=="imza"){$("bekle-yazi").textContent=hata(d.hata);return}
+ }
+ goster("pin");$("pin").focus()}
+$("pin").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,6);$("pin-gir").disabled=e.target.value.length!==6});
+$("pin-gir").onclick=async()=>{
+ $("pin-gir").disabled=true;const key=crypto.getRandomValues(new Uint8Array(32));
+ const d=await post("/w/kayit",{pin:$("pin").value,n:q.n,cihaz:b64e(key)});$("pin").value="";
+ if(d._kod===200){hes={tahta:d.tahta||q.b,u:d.u,anahtar:b64e(key),ad:d.ad||"",sinif:q.a||""};kaydet();return bitti(d)}
+ tost(hata(d.hata));if(d.hata==="eski_kod")goster("qr")};
+
+// ---- remote control (signed like the Android app)
+let saatFark=0; // board clock minus phone clock (board without internet): sign with the board's time
+async function imzali(path,ne,ek,tekrar){const t=Math.floor(Date.now()/1000)+saatFark,r=b64e(crypto.getRandomValues(new Uint8Array(9)));
+ const msg=ne==="durum"?`durum|${hes.tahta}|${t}`:`komut|${hes.tahta}|${t}|${r}|${ek.k}|${ek.a||""}`;
+ const d=await post(path,Object.assign({u:hes.u,t,r,m:hex(hmac(b64d(hes.anahtar),msg))},ek));
+ if(d.hata==="saat"&&d.simdi&&!tekrar){saatFark=d.simdi-Math.floor(Date.now()/1000);return imzali(path,ne,ek,true)}
+ return d}
+function kumanda(){goster("kumanda");$("alt").textContent=(hes.ad?hes.ad+" · ":"")+(hes.sinif||"OKULIX board");durum()}
+async function durum(){const d=await imzali("/kilit/durum","durum",{});const n=$("nokta");n.className="nokta";
+ if(d._kod!==200){$("durum").textContent=hata(d.hata);n.classList.add("uyari");return}
+ if(d.sinif){hes.sinif=d.sinif;kaydet();$("alt").textContent=(hes.ad?hes.ad+" · ":"")+d.sinif}
+ $("ders").textContent=d.ders||"";
+ if(d.mod==="acik"&&d.benim){$("durum").textContent="Your session is open · remote ready";n.classList.add("ok")}
+ else{$("durum").textContent=d.mod==="acik"?d.oturum+" is using it":"The board is locked · unlock it with the QR";n.classList.add("uyari")}}
+async function komut(k,a,ok){const d=await imzali("/kilit/komut","komut",{k,a:a||""});
+ if(d._kod===200){if(navigator.vibrate)navigator.vibrate(15);if(ok)tost(ok);if(k==="kilitle")setTimeout(durum,1500);return true}
+ tost(hata(d.hata));durum();return false}
+document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>komut(b.dataset.k,b.dataset.a,b.dataset.k==="kilitle"?"Board locked 🔒":null));
+$("b-sayac").onclick=()=>{const m=prompt("How many minutes? (0 = stop the timer)","10");if(m===null)return;const s=Math.max(0,Math.round(parseFloat(m.replace(",","."))*60))||0;
+ komut("sayac",String(s),s?`Timer: ${m} min ⏱`:"Timer stopped")};
+$("b-mesaj").onclick=()=>{const m=prompt("Message to show big on the board (empty = remove)","");if(m===null)return;komut("mesaj",m.slice(0,300),m?"Message on the board 💬":"Message removed")};
+let karanlik=false;$("b-karart").onclick=async()=>{if(await komut("karart",karanlik?"0":"1",karanlik?"Screen on":"Screen darkened 🌙"))karanlik=!karanlik};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&hes&&!$("ekran-kumanda").classList.contains("gizli"))durum()});
+ac();
+</script>
+</body>
+</html>

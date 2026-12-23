@@ -3,6 +3,8 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
 import os
 import subprocess
 import sys
@@ -66,7 +68,7 @@ def compose(a, m):
 class Calibrate(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Dokunmatik Ayarı")
+        self.setWindowTitle(_t("Dokunmatik Ayarı"))
         self.points = []
         self.msg = ""
 
@@ -77,12 +79,12 @@ class Calibrate(QWidget):
         p.setPen(QColor("#10241c"))
         p.setFont(QFont("Noto Sans", 22, QFont.Weight.Bold))
         i = len(self.points)
-        text = (f"Hedefin tam ortasına dokunun ({i + 1} / {len(TARGETS)})" if i < len(TARGETS) else self.msg)
+        text = (_t('Hedefin tam ortasına dokunun ({0} / {1})').format((i + 1), (len(TARGETS))) if i < len(TARGETS) else self.msg)
         p.drawText(self.rect().adjusted(40, 0, -40, -int(self.height() * 0.3)), Qt.AlignmentFlag.AlignCenter, text)
         p.setFont(QFont("Noto Sans", 14))
         p.setPen(QColor("#56675f"))
         p.drawText(self.rect().adjusted(40, int(self.height() * 0.62), -40, -40), Qt.AlignmentFlag.AlignHCenter,
-                   "Kalem ya da parmakla dokunun. Vazgeçmek için Esc.")
+                   _t("Kalem ya da parmakla dokunun. Vazgeçmek için Esc."))
         if i < len(TARGETS):
             tx, ty = TARGETS[i]
             c = QPointF(tx * self.width(), ty * self.height())
@@ -104,32 +106,32 @@ class Calibrate(QWidget):
         try:
             a = fit(self.points, TARGETS)
         except ValueError:
-            return self.fail("Dokunuşlar okunamadı.")
+            return self.fail(_t("Dokunuşlar okunamadı."))
         err = max(abs(a[0] * ox + a[1] * oy + a[2] - tx) + abs(a[3] * ox + a[4] * oy + a[5] - ty)
                   for (ox, oy), (tx, ty) in zip(self.points, TARGETS))
         if not (0.5 < abs(a[0]) < 2 and 0.5 < abs(a[4]) < 2) or err > 0.08:
-            return self.fail("Dokunuşlar tutarsız görünüyor (hedeflerin ortasına dokunduğunuzdan emin olun).")
+            return self.fail(_t("Dokunuşlar tutarsız görünüyor (hedeflerin ortasına dokunduğunuzdan emin olun)."))
         if abs(a[0] - 1) < 0.01 and abs(a[4] - 1) < 0.01 and abs(a[2]) < 0.01 and abs(a[5]) < 0.01 \
                 and abs(a[1]) < 0.01 and abs(a[3]) < 0.01:
-            self.msg = "Dokunmatik zaten doğru ayarlı ✓"
+            self.msg = _t("Dokunmatik zaten doğru ayarlı ✓")
             self.update()
-            QMessageBox.information(self, "Dokunmatik Ayarı", self.msg)
+            QMessageBox.information(self, _t("Dokunmatik Ayarı"), self.msg)
             return self.close()
         new = compose(a, current_matrix())
         self.hide()
         QApplication.processEvents()
         r = subprocess.run(["pkexec", HELPER, "ayarla", *[f"{x:.6f}" for x in new]], capture_output=True, text=True)
         if r.returncode != 0:
-            return self.fail("Kaydedilemedi (yönetici şifresi gerekli).")
-        self.msg = "Kaydedildi ✓"
+            return self.fail(_t("Kaydedilemedi (yönetici şifresi gerekli)."))
+        self.msg = _t("Kaydedildi ✓")
         self.update()
-        if QMessageBox.question(self, "Dokunmatik Ayarı", "Yeni ayar tahta yeniden başlayınca geçerli olur.\n"
-                                "Şimdi yeniden başlatılsın mı?") == QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, _t("Dokunmatik Ayarı"), _t("Yeni ayar tahta yeniden başlayınca geçerli olur.\n"
+                                "Şimdi yeniden başlatılsın mı?")) == QMessageBox.StandardButton.Yes:
             subprocess.Popen(["qdbus6", "org.kde.Shutdown", "/Shutdown", "logoutAndReboot"])
         self.close()
 
     def fail(self, text):
-        QMessageBox.warning(self, "Dokunmatik Ayarı", text + "\nTekrar deneyin.")
+        QMessageBox.warning(self, _t("Dokunmatik Ayarı"), text + _t("\nTekrar deneyin."))
         self.points = []
         self.update()
 
@@ -140,8 +142,8 @@ class Calibrate(QWidget):
 
 def reset():
     r = subprocess.run(["pkexec", HELPER, "sifirla"], capture_output=True)
-    QMessageBox.information(None, "Dokunmatik Ayarı", "Dokunmatik ayarı sıfırlandı. Tahta yeniden başlayınca geçerli olur."
-                            if r.returncode == 0 else "Sıfırlanamadı (yönetici şifresi gerekli).")
+    QMessageBox.information(None, _t("Dokunmatik Ayarı"), _t("Dokunmatik ayarı sıfırlandı. Tahta yeniden başlayınca geçerli olur.")
+                            if r.returncode == 0 else _t("Sıfırlanamadı (yönetici şifresi gerekli)."))
     return 0
 
 
@@ -150,12 +152,12 @@ def main():
     app.setDesktopFileName("okulix-dokunmatik-ayar")
     if "--sifirla" in sys.argv:
         return reset()
-    box = QMessageBox(QMessageBox.Icon.Question, "Dokunmatik Ayarı",
-                      "Dokunduğunuz yer ile ekranda işaretlenen yer farklıysa bu ayarı yapın.\n\n"
-                      "Ekranda 5 hedef çıkacak; her birinin tam ortasına dokunun.")
-    start = box.addButton("Başla", QMessageBox.ButtonRole.AcceptRole)
-    reset = box.addButton("Ayarı sıfırla", QMessageBox.ButtonRole.DestructiveRole) if os.path.exists(CURRENT) else None
-    box.addButton("Vazgeç", QMessageBox.ButtonRole.RejectRole)
+    box = QMessageBox(QMessageBox.Icon.Question, _t("Dokunmatik Ayarı"),
+                      _t("Dokunduğunuz yer ile ekranda işaretlenen yer farklıysa bu ayarı yapın.\n\n"
+                      "Ekranda 5 hedef çıkacak; her birinin tam ortasına dokunun."))
+    start = box.addButton(_t("Başla"), QMessageBox.ButtonRole.AcceptRole)
+    reset = box.addButton(_t("Ayarı sıfırla"), QMessageBox.ButtonRole.DestructiveRole) if os.path.exists(CURRENT) else None
+    box.addButton(_t("Vazgeç"), QMessageBox.ButtonRole.RejectRole)
     box.exec()
     if reset is not None and box.clickedButton() is reset:
         return reset()

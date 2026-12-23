@@ -1,9 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Sorun Giderme
+Name=Troubleshooting
 Name[tr]=Sorun Giderme
-GenericName=Yardım rehberi
-Comment=Sık karşılaşılan sorunlar ve çözümleri
+GenericName=Help guide
+GenericName[tr]=Yardım rehberi
+Comment=Common problems and how to fix them
 Comment[tr]=Sık karşılaşılan sorunlar ve çözümleri
 Keywords=yardım;sorun;ses;internet;dokunmatik;projeksiyon;usb;dondu;
 Exec=okulix-sorun-giderme

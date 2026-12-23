@@ -72,7 +72,7 @@ Item {
         anchors.bottom: parent.bottom; anchors.bottomMargin: 14 * ui.u
         spacing: 22 * ui.u
         Repeater {
-            model: [{ t: "⟳  Yeniden başlat", f: "reboot", ok: sddm.canReboot }, { t: "⏻  Kapat", f: "off", ok: sddm.canPowerOff }]
+            model: [{ t: ui.en ? "⟳  Restart" : "⟳  Yeniden başlat", f: "reboot", ok: sddm.canReboot }, { t: ui.en ? "⏻  Shut down" : "⏻  Kapat", f: "off", ok: sddm.canPowerOff }]
             Text {
                 required property var modelData
                 visible: modelData.ok

@@ -3,6 +3,8 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
 import json
 import re
 import subprocess
@@ -34,7 +36,7 @@ try:
         todo, _ = suggested()
         want = [p for p in sys.argv[2:] if p in todo]
         if not want:
-            print(json.dumps({"hata": "Kurulacak paket yok."}))
+            print(json.dumps({"hata": _t("Kurulacak paket yok.")}))
             sys.exit(1)
         r = run(["apt-get", "install", "-y", "-q", "--no-install-recommends"] + want, 1800)
         print(json.dumps({"ok": r.returncode == 0, "paketler": want, "hata": "" if r.returncode == 0 else r.stderr[-400:]},
@@ -47,5 +49,5 @@ try:
         print(json.dumps({"hata": "komut"}))
         sys.exit(2)
 except subprocess.TimeoutExpired:
-    print(json.dumps({"hata": "İnternet çok yavaş ya da bağlantı yok; işlem zaman aşımına uğradı."}, ensure_ascii=False))
+    print(json.dumps({"hata": _t("İnternet çok yavaş ya da bağlantı yok; işlem zaman aşımına uğradı.")}, ensure_ascii=False))
     sys.exit(1)

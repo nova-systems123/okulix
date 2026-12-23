@@ -3,6 +3,8 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
 import os
 import subprocess
 import sys
@@ -19,45 +21,45 @@ CONF = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.con
 SEEN = os.path.join(CONF, "tur-goruldu")
 
 PAGES = [
-    ("OKULIX'e hoş geldiniz", "/usr/share/okulix/logo-green.png",
-     "Bu kısa tur, OKULIX'i birkaç dakikada tanımanızı sağlar.<br>"
-     "İleri'ye dokunarak devam edin. Turu istediğiniz zaman menüden yeniden açabilirsiniz."),
-    ("Masaüstü", "masaustu.jpg",
-     "Alttaki çubukta en çok kullanılan uygulamalar var: <b>Akıllı Tahta</b>, <b>İnternet</b>, "
-     "<b>Dosyalarım</b>, <b>Sunum</b> ve diğerleri.<br>Açmak için bir kez dokunmanız yeterli."),
-    ("Menü", "menu.jpg",
-     "Sol alttaki OKULIX simgesine dokunun. Tüm uygulamalar Türkçe adlarıyla burada.<br>"
-     "Aradığınızı yazarak da bulabilirsiniz, örneğin “hesap” ya da “harita”."),
-    ("Akıllı Tahta", "tahta.jpg",
-     "Kalemle yazın, çizin; şekil, yazı ve resim ekleyin. Soldaki araç çubuğunu tutup istediğiniz yere taşıyın.<br>"
-     "PDF açıp üstüne yazabilir, dersi kaydedip sonraki derste kaldığınız yerden devam edebilirsiniz."),
-    ("Dosyalarınız", "dosyalar.jpg",
-     "USB belleği takın; <b>Dosyalarım</b> açılır.<br>"
-     "PowerPoint, Word, Excel, PDF, video ve resimler ek program gerekmeden açılır."),
-    ("Sınıf Araçları", "araclar.jpg",
-     "Büyük zamanlayıcı, kronometre, <b>rastgele öğrenci seçici</b> ve zar.<br>"
-     "Sınıf listenizi bir kez yazın; OKULIX hatırlar."),
-    ("Ders Modu", "/usr/share/icons/hicolor/256x256/apps/okulix-ders-modu.png",
-     "Ders başlarken <b>Ders Modu</b>'na dokunun: ekran kararmaz, bildirim çıkmaz, "
-     "Akıllı Tahta açılır.<br>Bitirmek için tekrar dokunun."),
-    ("İnternet", "internet.jpg",
-     "EBA, e-Okul, MEB ve YouTube başlangıç sayfasında ve yer imlerinde hazır.<br>"
-     "Arama kutusuna yazıp Google'da arayabilirsiniz."),
-    ("Ekrana çizin, telefondan gönderin", "ciz.jpg",
-     "<b>Akıllı Tahta</b>'da ekran düğmesine dokunun, açık olan her şeyin üstüne kalemle çizin: PDF, video, "
+    (_t("OKULIX'e hoş geldiniz"), "/usr/share/okulix/logo-green.png",
+     _t("Bu kısa tur, OKULIX'i birkaç dakikada tanımanızı sağlar.<br>"
+     "İleri'ye dokunarak devam edin. Turu istediğiniz zaman menüden yeniden açabilirsiniz.")),
+    (_t("Masaüstü"), "masaustu.jpg",
+     _t("Alttaki çubukta en çok kullanılan uygulamalar var: <b>Akıllı Tahta</b>, <b>İnternet</b>, "
+     "<b>Dosyalarım</b>, <b>Sunum</b> ve diğerleri.<br>Açmak için bir kez dokunmanız yeterli.")),
+    (_t("Menü"), "menu.jpg",
+     _t("Sol alttaki OKULIX simgesine dokunun. Tüm uygulamalar Türkçe adlarıyla burada.<br>"
+     "Aradığınızı yazarak da bulabilirsiniz, örneğin “hesap” ya da “harita”.")),
+    (_t("Akıllı Tahta"), "tahta.jpg",
+     _t("Kalemle yazın, çizin; şekil, yazı ve resim ekleyin. Soldaki araç çubuğunu tutup istediğiniz yere taşıyın.<br>"
+     "PDF açıp üstüne yazabilir, dersi kaydedip sonraki derste kaldığınız yerden devam edebilirsiniz.")),
+    (_t("Dosyalarınız"), "dosyalar.jpg",
+     _t("USB belleği takın; <b>Dosyalarım</b> açılır.<br>"
+     "PowerPoint, Word, Excel, PDF, video ve resimler ek program gerekmeden açılır.")),
+    (_t("Sınıf Araçları"), "araclar.jpg",
+     _t("Büyük zamanlayıcı, kronometre, <b>rastgele öğrenci seçici</b> ve zar.<br>"
+     "Sınıf listenizi bir kez yazın; OKULIX hatırlar.")),
+    (_t("Ders Modu"), "/usr/share/icons/hicolor/256x256/apps/okulix-ders-modu.png",
+     _t("Ders başlarken <b>Ders Modu</b>'na dokunun: ekran kararmaz, bildirim çıkmaz, "
+     "Akıllı Tahta açılır.<br>Bitirmek için tekrar dokunun.")),
+    (_t("İnternet"), "internet.jpg",
+     _t("EBA, e-Okul, MEB ve YouTube başlangıç sayfasında ve yer imlerinde hazır.<br>"
+     "Arama kutusuna yazıp Google'da arayabilirsiniz.")),
+    (_t("Ekrana çizin, telefondan gönderin"), "ciz.jpg",
+     _t("<b>Akıllı Tahta</b>'da ekran düğmesine dokunun, açık olan her şeyin üstüne kalemle çizin: PDF, video, "
      "Vikipedi… <b>Tahtaya dön</b> ile beyaz tahtaya geçin, <b>Bitir</b> ile çizim kalkar.<br>"
      "<b>Telefondan Gönder</b>: QR kodu telefonla okutun, fotoğraf ya da dosya tahtaya gelsin. "
-     "<b>İnternetsiz Vikipedi</b> internet olmadan da açılır."),
-    ("Okul günü bitince", "kapanma.jpg",
-     "Akşam belirlenen saatte tahta kendini kapatır; 5 dakika önce uyarır.<br>"
-     "Ders devam ediyorsa <b>İptal</b>'e dokunmanız yeterli."),
-    ("Okul saatleri", "/usr/share/icons/hicolor/256x256/apps/okulix-okul-saatleri.png",
-     "Okulunuzun <b>ders saatlerini</b> bir kez girin: tahta hangi derste olduğunuzu gösterir, "
+     "<b>İnternetsiz Vikipedi</b> internet olmadan da açılır.")),
+    (_t("Okul günü bitince"), "kapanma.jpg",
+     _t("Akşam belirlenen saatte tahta kendini kapatır; 5 dakika önce uyarır.<br>"
+     "Ders devam ediyorsa <b>İptal</b>'e dokunmanız yeterli.")),
+    (_t("Okul saatleri"), "/usr/share/icons/hicolor/256x256/apps/okulix-okul-saatleri.png",
+     _t("Okulunuzun <b>ders saatlerini</b> bir kez girin: tahta hangi derste olduğunuzu gösterir, "
      "zil saatinde haber verir.<br>Akşam kapanma ve sabah açılma saati de buradan ayarlanır "
-     "(yönetici şifresi gerekir)."),
-    ("Yardım her zaman yakın", "/usr/share/okulix/logo-green.png",
-     "Bir sorun olursa <b>Sorun Giderme</b> rehberine bakın.<br>"
-     "Bize bir şey söylemek isterseniz <b>Geri Bildirim</b> uygulamasını kullanın."),
+     "(yönetici şifresi gerekir).")),
+    (_t("Yardım her zaman yakın"), "/usr/share/okulix/logo-green.png",
+     _t("Bir sorun olursa <b>Sorun Giderme</b> rehberine bakın.<br>"
+     "Bize bir şey söylemek isterseniz <b>Geri Bildirim</b> uygulamasını kullanın.")),
 ]
 
 STYLE = f"""
@@ -134,14 +136,14 @@ def launch(cmd):
 class Tour(QWidget):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("OKULIX Turu")
+        self.setWindowTitle(_t("OKULIX Turu"))
         self.setWindowIcon(QIcon.fromTheme("okulix-tur", QIcon("/usr/share/okulix/logo-green.png")))
         lay = QVBoxLayout(self)
         lay.setContentsMargins(20, 20, 20, 20)
 
         top = QHBoxLayout()
         top.addStretch(1)
-        skip = QPushButton("Turu kapat")
+        skip = QPushButton(_t("Turu kapat"))
         skip.setObjectName("flat")
         skip.clicked.connect(self.close)
         top.addWidget(skip)
@@ -149,9 +151,9 @@ class Tour(QWidget):
 
         self.stack = QStackedWidget()
         page_buttons = {
-            "Okul saatleri": (("Ders saatlerini ayarla", "okulix-okul-saatleri"),),
-            "Yardım her zaman yakın": (("Sorun Giderme", "okulix-sorun-giderme"),
-                                       ("Geri Bildirim", "okulix-geri-bildirim")),
+            _t("Okul saatleri"): ((_t("Ders saatlerini ayarla"), "okulix-okul-saatleri"),),
+            _t("Yardım her zaman yakın"): ((_t("Sorun Giderme"), "okulix-sorun-giderme"),
+                                       (_t("Geri Bildirim"), "okulix-geri-bildirim")),
         }
         for p in PAGES:
             self.stack.addWidget(Page(*p, buttons=page_buttons.get(p[0], ())))
@@ -162,11 +164,11 @@ class Tour(QWidget):
         lay.addWidget(self.dots)
 
         nav = QHBoxLayout()
-        self.back = QPushButton("‹  Geri")
+        self.back = QPushButton(_t("‹  Geri"))
         self.back.clicked.connect(lambda: self.go(-1))
         nav.addWidget(self.back)
         nav.addStretch(1)
-        self.next = QPushButton("İleri  ›")
+        self.next = QPushButton(_t("İleri  ›"))
         self.next.setObjectName("main")
         self.next.clicked.connect(lambda: self.go(1))
         nav.addWidget(self.next)
@@ -188,7 +190,7 @@ class Tour(QWidget):
         i, n = self.stack.currentIndex(), self.stack.count()
         self.back.setVisible(i > 0)
         last = i == n - 1
-        self.next.setText("Başlayalım" if last else "İleri  ›")
+        self.next.setText(_t("Başlayalım") if last else _t("İleri  ›"))
         self.dots.setText(" ".join(
             f"<span style='color:{GREEN if k == i else '#dfe6e2'}; font-size:26px'>●</span>"
             for k in range(n)))

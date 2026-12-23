@@ -3,6 +3,8 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
 import configparser
 import datetime
 import json
@@ -160,7 +162,7 @@ class App(QWidget):
         super().__init__()
         self.conf = load_conf()
         self.shot_path = None
-        self.setWindowTitle("OKULIX Geri Bildirim")
+        self.setWindowTitle(_t("OKULIX Geri Bildirim"))
         self.setMinimumSize(760, 640)
         self.setStyleSheet(f"""
             QWidget {{ font-size: 17px; }}
@@ -189,14 +191,14 @@ class App(QWidget):
         v = QVBoxLayout(icerik)
         v.setSpacing(12)
 
-        title = QLabel("Bir sorun mu var? Bize yazın")
+        title = QLabel(_t("Bir sorun mu var? Bize yazın"))
         title.setObjectName("title")
         v.addWidget(title)
-        v.addWidget(QLabel("OKULIX'i geliştirmemize yardım edin. Kısaca ne olduğunu yazmanız yeterli."))
+        v.addWidget(QLabel(_t("OKULIX'i geliştirmemize yardım edin. Kısaca ne olduğunu yazmanız yeterli.")))
 
         row = QHBoxLayout()
         self.kind = QButtonGroup(self)
-        for i, (text, icon) in enumerate([("Hata", "tools-report-bug"), ("Öneri", "games-hint help-hint"), ("Soru", "question help-contextual help-about")]):
+        for i, (text, icon) in enumerate([(_t("Hata"), "tools-report-bug"), (_t("Öneri"), "games-hint help-hint"), (_t("Soru"), "question help-contextual help-about")]):
             b = QPushButton(text)
             ic(b, icon)
             b.setCheckable(True)
@@ -206,20 +208,20 @@ class App(QWidget):
         v.addLayout(row)
 
         self.text = QPlainTextEdit()
-        self.text.setPlaceholderText("Ne oldu? Ne yapıyordunuz?\nÖrnek: Akıllı Tahta'da kalem çizmiyor, dokunmatik çalışmıyor.")
+        self.text.setPlaceholderText(_t("Ne oldu? Ne yapıyordunuz?\nÖrnek: Akıllı Tahta'da kalem çizmiyor, dokunmatik çalışmıyor."))
         v.addWidget(self.text, 1)
 
         row2 = QHBoxLayout()
         self.name = QLineEdit()
-        self.name.setPlaceholderText("Adınız (isteğe bağlı)")
+        self.name.setPlaceholderText(_t("Adınız (isteğe bağlı)"))
         self.school = QLineEdit()
-        self.school.setPlaceholderText("Okul / sınıf (isteğe bağlı)")
+        self.school.setPlaceholderText(_t("Okul / sınıf (isteğe bağlı)"))
         row2.addWidget(self.name)
         row2.addWidget(self.school)
         v.addLayout(row2)
 
         row3 = QHBoxLayout()
-        self.shot_btn = QPushButton("Ekran görüntüsü al")
+        self.shot_btn = QPushButton(_t("Ekran görüntüsü al"))
         ic(self.shot_btn, "camera-photo")
         self.shot_btn.clicked.connect(self.take_screenshot)
         self.shot_label = QLabel("")
@@ -227,25 +229,25 @@ class App(QWidget):
         row3.addWidget(self.shot_label, 1)
         v.addLayout(row3)
 
-        self.sysinfo = QCheckBox("Sistem bilgilerini ekle (cihaz modeli, ekran, OKULIX sürümü — kişisel bilgi yok)")
+        self.sysinfo = QCheckBox(_t("Sistem bilgilerini ekle (cihaz modeli, ekran, OKULIX sürümü — kişisel bilgi yok)"))
         self.sysinfo.setChecked(True)
         v.addWidget(self.sysinfo)
 
         row4 = QHBoxLayout()
         if self.conf.get("method") == "http" and self.conf.get("http_url"):
-            b = QPushButton("Gönder")
+            b = QPushButton(_t("Gönder"))
             ic(b, "mail-send", True)
             b.setObjectName("send")
             b.clicked.connect(lambda: self.send("http"))
             row4.addWidget(b)
         else:
-            for label, how in (("Gmail ile gönder", "gmail"), ("Outlook ile gönder", "outlook")):
+            for label, how in ((_t("Gmail ile gönder"), "gmail"), (_t("Outlook ile gönder"), "outlook")):
                 b = QPushButton(label)
                 ic(b, "mail-send", True)
                 b.setObjectName("send")
                 b.clicked.connect(lambda _=False, h=how: self.send(h))
                 row4.addWidget(b)
-        save = QPushButton("Sadece kaydet")
+        save = QPushButton(_t("Sadece kaydet"))
         ic(save, "document-save")
         save.clicked.connect(lambda: self.send("save"))
         row4.addWidget(save)
@@ -271,10 +273,10 @@ class App(QWidget):
             pm = QPixmap(path).scaledToHeight(48, Qt.TransformationMode.SmoothTransformation)
             self.shot_label.setPixmap(pm)
         else:
-            self.shot_label.setText("Ekran görüntüsü alınamadı.")
+            self.shot_label.setText(_t("Ekran görüntüsü alınamadı."))
 
     def report(self):
-        kinds = ["Hata", "Öneri", "Soru"]
+        kinds = [_t("Hata"), _t("Öneri"), _t("Soru")]
         r = {
             "tur": kinds[self.kind.checkedId()],
             "aciklama": self.text.toPlainText().strip(),
@@ -311,12 +313,12 @@ class App(QWidget):
     def send(self, how):
         r = self.report()
         if not r["aciklama"]:
-            QMessageBox.information(self, "OKULIX", "Lütfen önce ne olduğunu kısaca yazın.")
+            QMessageBox.information(self, "OKULIX", _t("Lütfen önce ne olduğunu kısaca yazın."))
             self.text.setFocus()
             return
         folder = self.save_folder(r)
         if how == "save":
-            QMessageBox.information(self, "OKULIX", f"Rapor kaydedildi:\n{folder}\n\nBu klasörü USB ile ya da e-postayla iletebilirsiniz.")
+            QMessageBox.information(self, "OKULIX", _t('Rapor kaydedildi:\n{0}\n\nBu klasörü USB ile ya da e-postayla iletebilirsiniz.').format((folder)))
             return
         if how == "http":
             return self.send_http(r, folder)
@@ -327,7 +329,7 @@ class App(QWidget):
         if len(body) > MAX_BODY:
             body = body[:MAX_BODY] + "\n…(devamı rapor.txt dosyasında)"
         if self.shot_path:
-            body += "\n\nNot: Ekran görüntüsü Masaüstündeki rapor klasöründe (ekran-goruntusu.png). Lütfen e-postaya ekleyin."
+            body += _t("\n\nNot: Ekran görüntüsü Masaüstündeki rapor klasöründe (ekran-goruntusu.png). Lütfen e-postaya ekleyin.")
         q = urllib.parse.quote
         if how == "gmail":
             url = f"https://mail.google.com/mail/?view=cm&fs=1&to={q(to)}&su={q(subject)}&body={q(body)}"
@@ -335,8 +337,7 @@ class App(QWidget):
             url = f"https://outlook.live.com/mail/0/deeplink/compose?to={q(to)}&subject={q(subject)}&body={q(body)}"
         QDesktopServices.openUrl(QUrl(url))
         QMessageBox.information(self, "OKULIX",
-                                "Tarayıcıda hazır bir e-posta açıldı.\nSadece \"Gönder\" düğmesine basın.\n\n"
-                                f"Bir kopyası Masaüstüne de kaydedildi:\n{os.path.basename(folder)}\n\nTeşekkürler! 💚")
+                                _t('Tarayıcıda hazır bir e-posta açıldı.\nSadece "Gönder" düğmesine basın.\n\nBir kopyası Masaüstüne de kaydedildi:\n{0}\n\nTeşekkürler! 💚').format((os.path.basename(folder))))
 
     def send_http(self, r, folder):
         data = json.dumps(r).encode()
@@ -345,14 +346,14 @@ class App(QWidget):
                                               **({"Authorization": f"Bearer {self.conf.get('http_token')}"} if self.conf.get("http_token") else {})})
         try:
             urllib.request.urlopen(req, timeout=15)
-            QMessageBox.information(self, "OKULIX", "Gönderildi. Teşekkürler! 💚")
+            QMessageBox.information(self, "OKULIX", _t("Gönderildi. Teşekkürler! 💚"))
         except Exception:
-            QMessageBox.warning(self, "OKULIX", f"İnternet bağlantısı yok gibi görünüyor.\nRapor Masaüstüne kaydedildi:\n{os.path.basename(folder)}")
+            QMessageBox.warning(self, "OKULIX", _t('İnternet bağlantısı yok gibi görünüyor.\nRapor Masaüstüne kaydedildi:\n{0}').format((os.path.basename(folder))))
 
 
 def main():
     app = QApplication(sys.argv); okulixtema.uygula(app)
-    app.setApplicationName("OKULIX Geri Bildirim")
+    app.setApplicationName(_t("OKULIX Geri Bildirim"))
     app.setDesktopFileName("okulix-geri-bildirim")
     app.setWindowIcon(QIcon.fromTheme("okulix-geri-bildirim"))
     f = app.font()

@@ -3,6 +3,8 @@
 # Copyright (C) 2026 Rüzgar Cengiz
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys as _sys_; "/usr/lib/okulix" in _sys_.path or _sys_.path.insert(1, "/usr/lib/okulix")
+from dil import _t  # OKULIX: Turkish / English  # noqa: E402
 import os, sys
 import okulixtema
 from PyQt6.QtCore import QFileSystemWatcher, Qt, QTimer
@@ -23,15 +25,15 @@ class YeniPin(QWidget):
         card.setStyleSheet("#card { background: white; border-radius: 30px; }")
         okulixtema.golge(card)
         lay = QVBoxLayout(card); lay.setContentsMargins(56, 44, 56, 40); lay.setSpacing(14)
-        t = QLabel("Yeni PIN'iniz", alignment=Qt.AlignmentFlag.AlignCenter)
+        t = QLabel(_t("Yeni PIN'iniz"), alignment=Qt.AlignmentFlag.AlignCenter)
         t.setStyleSheet("font-size: 30px; font-weight: 800; color: #10241c;")
         self.pin = QLabel(alignment=Qt.AlignmentFlag.AlignCenter)
         self.pin.setStyleSheet("font-family: 'Noto Sans Mono'; font-size: 84px; font-weight: 800; color: #0f7a55;"
                                "letter-spacing: 10px; background: #e6f3ec; border-radius: 22px; padding: 10px 34px;")
-        n = QLabel("Tahtayı bundan sonra bu 6 haneli PIN ile açarsınız.<br>Lütfen not alın: bir daha gösterilmez.",
+        n = QLabel(_t("Tahtayı bundan sonra bu 6 haneli PIN ile açarsınız.<br>Lütfen not alın: bir daha gösterilmez."),
                    alignment=Qt.AlignmentFlag.AlignCenter)
         n.setStyleSheet("font-size: 19px; color: #3a4a43;")
-        b = QPushButton("Not aldım", objectName="primary"); b.setMinimumHeight(58)
+        b = QPushButton(_t("Not aldım"), objectName="primary"); b.setMinimumHeight(58)
         b.clicked.connect(self.done)
         for w in (t, self.pin, n, b):
             lay.addWidget(w)
@@ -84,7 +86,7 @@ class Selam(QWidget):
                 QTimer.singleShot(700, lambda: self.greet(name))
 
     def greet(self, name):
-        self.lbl.setText(f"👋\nHoş geldiniz, {name}")
+        self.lbl.setText(_t('👋\nHoş geldiniz, {0}').format((name)))
         self.showFullScreen()
         self.hide_t.start()
 

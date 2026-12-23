@@ -37,7 +37,7 @@ Rectangle {
     }
 
     Text {
-        text: "Masaüstünüz hazırlanıyor…"
+        text: Qt.locale().name.indexOf("en") === 0 ? "Getting your desktop ready…" : "Masaüstünüz hazırlanıyor…"
         color: "#66766e"
         font.pixelSize: Math.round(title.font.pixelSize * 0.5)
         anchors.horizontalCenter: parent.horizontalCenter

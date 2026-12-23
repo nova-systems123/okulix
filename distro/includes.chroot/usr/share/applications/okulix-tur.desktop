@@ -1,9 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=OKULIX Turu
+Name=OKULIX Tour
 Name[tr]=OKULIX Turu
-GenericName=OKULIX'i tanıyın
-Comment=OKULIX'i birkaç dakikada tanıyın
+GenericName=Get to know OKULIX
+GenericName[tr]=OKULIX'i tanıyın
+Comment=Get to know OKULIX in a few minutes
 Comment[tr]=OKULIX'i birkaç dakikada tanıyın
 Keywords=tur;tanıtım;hoş geldiniz;yardım;başlangıç;
 Exec=okulix-tur
