@@ -59,6 +59,6 @@ OKULIX is free software, released under the **GNU General Public License v3.0 or
 
 Some files are adapted from KDE Plasma and keep their original license (GPL-2.0-or-later), noted at the top of each file.
 
-The name “OKULIX” and the OKULIX logo are not covered by the license. Please use a different name and logo for modified versions.
+The name “OKULIX” and the OKULIX logo are not covered by the license. Please uses a different name and logo for modified versions.
 
 Copyright © 2026 Rüzgar Cengiz
